@@ -77,13 +77,17 @@ fun HomeScreen(state: HomeScreenState.Content, modifier: Modifier = Modifier) {
             HomeHeader()
         }
 
-        item {
-            InterviewTrainingCard(training = state.training)
-            Spacer(Modifier.height(2.dp))
+        state.training?.let { training ->
+            item {
+                InterviewTrainingCard(training = training)
+                Spacer(Modifier.height(2.dp))
+            }
         }
 
-        item {
-            InterviewStatisticsCard(stats = state.interviewStats)
+        state.interviewStats?.let { interviewStats ->
+            item {
+                InterviewStatisticsCard(stats = interviewStats)
+            }
         }
 
         item {
