@@ -53,6 +53,9 @@
     <string name="resend_button">Отправить повторно</string>
     <string name="ok">Хорошо</string>
     <string name="enter_email_instruction">Для восстановления пароля введите адрес\n эл.почты, на который вы регистрировались.\n Мы отправим письмо для восстановления пароля</string>
+    <string name="forgot_password_network_error">Проверьте подключение к интернету</string>
+    <string name="forgot_password_server_error">Не удалось отправить письмо. Попробуйте позже</string>
+    <string name="forgot_password_unknown_error">Произошла непредвиденная ошибка</string>
     <string name="send_button">Отправить</string>
     <string name="cant_send_a_letter">Не удалось отправить письмо</string>
     <string name="login_token_save_error">Не удалось сохранить сессию. Попробуйте войти ещё раз</string>
