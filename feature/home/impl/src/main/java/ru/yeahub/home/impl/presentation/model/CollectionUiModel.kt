@@ -9,4 +9,5 @@ data class CollectionUiModel(
     val isForParticipants: Boolean,
     val questionsCount: Int,
     val additionalTags: List<String>,
+    val imageUrl: String? = null,
 )
