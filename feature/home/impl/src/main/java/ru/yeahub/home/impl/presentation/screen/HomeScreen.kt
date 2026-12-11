@@ -194,40 +194,45 @@ fun InterviewTrainingCard(
 @Composable
 private fun InterviewProgress(
     currentQuestion: Int,
-    totalQuestions: Int,
+    totalQuestions: Int?,
     modifier: Modifier = Modifier
 ) {
-    val progress = if (totalQuestions > 0) {
-        (currentQuestion.toFloat() / totalQuestions).coerceIn(0f, 1f)
-    } else {
-        0f
-    }
-
     Column(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(8.dp)
-                .clip(CircleShape)
-                .background(Theme.colors.purple300)
-                .progressSemantics(progress)
-        ) {
+        if (totalQuestions != null) {
+            val progress = if (totalQuestions > 0) {
+                (currentQuestion.toFloat() / totalQuestions).coerceIn(0f, 1f)
+            } else {
+                0f
+            }
             Box(
                 modifier = Modifier
-                    .fillMaxWidth(progress)
-                    .fillMaxHeight()
-                    .background(
-                        color = Theme.colors.purple700,
-                        shape = CircleShape
-                    )
-            )
+                    .fillMaxWidth()
+                    .height(8.dp)
+                    .clip(CircleShape)
+                    .background(Theme.colors.purple300)
+                    .progressSemantics(progress)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth(progress)
+                        .fillMaxHeight()
+                        .background(
+                            color = Theme.colors.purple700,
+                            shape = CircleShape
+                        )
+                )
+            }
         }
 
         Text(
-            text = "Вопрос викторины $currentQuestion из $totalQuestions",
+            text = if (totalQuestions == null) {
+                "Вопрос викторины $currentQuestion"
+            } else {
+                "Вопрос викторины $currentQuestion из $totalQuestions"
+            },
             style = HomeTypography.questionProgressText,
             color = Theme.colors.black500
         )

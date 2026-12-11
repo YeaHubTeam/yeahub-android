@@ -1,6 +1,5 @@
 package ru.yeahub.home.impl.data.remote.dto
 
-
 data class InterviewStatsResponse(
     val questionsStat: QuestionStatsDto,
 )

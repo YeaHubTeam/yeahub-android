@@ -9,7 +9,6 @@ import ru.yeahub.home.impl.data.remote.dto.InterviewHistoryResponse
 import ru.yeahub.home.impl.data.remote.dto.InterviewStatsResponse
 import ru.yeahub.network_api.models.GetCollectionsResponse
 
-
 interface HomeApi {
 
     @GET("interview-preparation/quizzes/active/{profileId}")
@@ -42,7 +41,6 @@ interface HomeApi {
         @Path("profileId") profileId: String,
         @Header("Authorization") authorization: String,
     ): Double
-
 
     @GET("collections/public")
     suspend fun getPublicCollections(

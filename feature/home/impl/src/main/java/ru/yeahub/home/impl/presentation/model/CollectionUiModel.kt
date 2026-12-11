@@ -10,4 +10,7 @@ data class CollectionUiModel(
     val questionsCount: Int,
     val additionalTags: List<String>,
     val imageUrl: String? = null,
-)
+) {
+    val accessLabel: String
+        get() = if (isForParticipants) "Для участников" else "Для всех"
+}

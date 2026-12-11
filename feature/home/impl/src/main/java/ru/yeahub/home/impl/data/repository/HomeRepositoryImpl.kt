@@ -10,13 +10,16 @@ import ru.yeahub.home.impl.domain.model.QuestionModel
 import ru.yeahub.home.impl.domain.repository.HomeRepository
 import ru.yeahub.network_api.ApiService
 
+private const val HOME_QUESTION_LIMIT = 3
+private const val SAMPLE_INTERVIEW_COUNT = 4
+
 class HomeRepositoryImpl(
     private val apiService: ApiService,
     private val homeApi: HomeApi
-): HomeRepository {
+) : HomeRepository {
 
     override suspend fun getQuestions(): List<QuestionModel> {
-        val response = apiService.getQuestions(1, 3)
+        val response = apiService.getQuestions(page = 1, limit = HOME_QUESTION_LIMIT)
         return response.data.map { it.toDomain() }
     }
 
@@ -34,12 +37,12 @@ class HomeRepositoryImpl(
     }
 
     override suspend fun getInterviewHistory(): List<InterviewHistoryModel> {
-        return (1..4).map { number ->
+        return (1..SAMPLE_INTERVIEW_COUNT).map { number ->
             InterviewHistoryModel(
-                interviewDate = "15/04/2024",
+                interviewDate = "2024-04-15T00:00:00Z",
                 interviewNumber = number,
                 positiveCount = 45,
-                fullCount = 60
+                negativeCount = 15
             )
         }
     }
@@ -53,5 +56,4 @@ class HomeRepositoryImpl(
             studied = 12
         )
     }
-
 }

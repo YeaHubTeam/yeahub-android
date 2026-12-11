@@ -4,5 +4,5 @@ data class InterviewHistoryModel(
     val interviewDate: String,
     val interviewNumber: Int?,
     val positiveCount: Int?,
-    val fullCount: Int?
+    val negativeCount: Int?
 )

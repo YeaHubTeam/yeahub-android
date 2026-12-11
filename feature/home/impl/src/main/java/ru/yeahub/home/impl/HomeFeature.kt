@@ -3,10 +3,10 @@ package ru.yeahub.home.impl
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
+import org.koin.androidx.compose.koinViewModel
 import ru.yeahub.home.impl.presentation.screen.HomeScreen
 import ru.yeahub.home.impl.presentation.state.HomeScreenState
 import ru.yeahub.home.impl.presentation.viewmodel.HomeViewModel
@@ -30,7 +30,7 @@ class HomeFeature : FeatureApi {
         modifier: Modifier
     ) {
         navGraphBuilder.composable(getFeatureName()) {
-            val viewModel = viewModel<HomeViewModel>()
+            val viewModel = koinViewModel<HomeViewModel>()
             val state by viewModel.state.collectAsStateWithLifecycle()
             when (val currentState = state) {
                 is HomeScreenState.Content -> HomeScreen(state = currentState, modifier = modifier)
