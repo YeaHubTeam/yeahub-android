@@ -10,12 +10,16 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -24,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.androidx.compose.koinViewModel
 import ru.yeahub.authentication.impl.R
+import ru.yeahub.authentication.impl.forgotpassword.presentation.mapper.ForgotPasswordErrorMapper
 import ru.yeahub.authentication.impl.forgotpassword.presentation.model.ForgotPasswordAction
 import ru.yeahub.authentication.impl.forgotpassword.presentation.model.ForgotPasswordCommand
 import ru.yeahub.authentication.impl.forgotpassword.presentation.model.ForgotPasswordState
@@ -43,20 +48,38 @@ fun ForgotPasswordScreen(
     modifier: Modifier
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val snackbarHostState = remember { SnackbarHostState() }
+    val context = LocalContext.current
+    val errorMapper = remember { ForgotPasswordErrorMapper() }
 
-    LaunchedEffect(Unit) {
+    LaunchedEffect(viewModel) {
         viewModel.commands.collect { command ->
             when (command) {
                 ForgotPasswordCommand.NavigateToSignIn -> onBackToSignIn()
+
+                is ForgotPasswordCommand.ShowError -> {
+                    val error = errorMapper.map(command.message)
+                    snackbarHostState.showSnackbar(
+                        message = error.getString(context)
+                    )
+                }
             }
         }
     }
 
-    ForgotPasswordContent(
-        state = state,
-        onAction = viewModel::onAction,
-        modifier = modifier
-    )
+    Column(
+        modifier = modifier.fillMaxSize()
+    ) {
+        ForgotPasswordContent(
+            state = state,
+            onAction = viewModel::onAction,
+            modifier = Modifier.weight(1f)
+        )
+
+        SnackbarHost(
+            hostState = snackbarHostState
+        )
+    }
 }
 
 @Composable
@@ -124,7 +147,7 @@ fun EmailInputBlock(
 
         PrimaryButtonWithLoading(
             onClick = { onAction(ForgotPasswordAction.OnButtonClick) },
-            enabled = state.isSubmitEnabled,
+            enabled = state.isSubmitEnabled && !state.isSubmitting,
             modifier = Modifier.fillMaxWidth(),
             loading = state.isSubmitting,
             content = {

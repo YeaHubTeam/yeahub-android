@@ -7,4 +7,5 @@ package ru.yeahub.authentication.impl.forgotpassword.presentation.model
 sealed class ForgotPasswordCommand {
 
     data object NavigateToSignIn : ForgotPasswordCommand()
+    data class ShowError(val message: ForgotPasswordError) : ForgotPasswordCommand()
 }
