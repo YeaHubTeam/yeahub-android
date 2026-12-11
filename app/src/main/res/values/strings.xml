@@ -1,3 +1,31 @@
 <resources>
     <string name="app_name">YeaHub</string>
+    <string name="main_screen_title">Главная</string>
+    <string name="main_interview_trainer_title">Тренажёр собеседований</string>
+    <string name="main_quiz_progress">Вопрос викторины %1$d из %2$d</string>
+    <string name="main_start_interview">Пройти собеседование</string>
+    <string name="main_interview_statistics_title">Статистика собеседований</string>
+    <string name="main_interview_progress">%1$d%%\nпройдено</string>
+    <string name="main_statistic_total">Всего</string>
+    <string name="main_statistic_new">Новые</string>
+    <string name="main_statistic_in_progress">В процессе</string>
+    <string name="main_statistic_learned">Изучено</string>
+    <string name="main_questions_title">Список вопросов</string>
+    <string name="main_rating">Рейтинг:</string>
+    <string name="main_difficulty">Сложность:</string>
+    <string name="main_learn">Изучить</string>
+    <string name="main_history_title">История собеседований</string>
+    <string name="main_interview_number">Собеседование № %1$d</string>
+    <string name="main_result">Результат:</string>
+    <string name="main_more">Подробнее</string>
+    <string name="main_collections_title">Коллекции</string>
+    <string name="main_for_participants">Для участников</string>
+    <string name="main_questions_count">%1$d вопросов</string>
+    <string name="main_sample_question">Что такое Virtual DOM, и как он работает?</string>
+    <string name="main_sample_interview_date" translatable="false">15/04/2024</string>
+    <string name="main_sample_collection_title">Что такое Virtual DOM, и как он работает? Митап True Tech Go</string>
+    <string name="main_tag_frontend" translatable="false">Frontend</string>
+    <string name="main_tag_mobile" translatable="false">Mobile</string>
+    <string name="main_category_software_tester" translatable="false">Software tester</string>
+    <string name="main_category_fullstack" translatable="false">Fullstack</string>
 </resources>
