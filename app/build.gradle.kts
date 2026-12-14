@@ -93,6 +93,7 @@ dependencies {
     testImplementation(libs.mockk)
 
     //modules
+    implementation(project(":core:network-api"))
     implementation(project(":core:network-impl"))
 
     detektPlugins(libs.detekt.formatting)
