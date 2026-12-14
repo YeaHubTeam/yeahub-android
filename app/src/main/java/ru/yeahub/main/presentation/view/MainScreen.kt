@@ -42,6 +42,7 @@ fun MainScreen(
         InterviewTrainerCard(
             currentQuestion = state.trainer.currentQuestion,
             questionsCount = state.trainer.questionsCount,
+            progress = state.trainer.progress,
             questionRes = state.trainer.questionRes,
             onInterviewClick = { onEvent(MainScreenEvent.Todo) },
         )

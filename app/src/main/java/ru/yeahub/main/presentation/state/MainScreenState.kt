@@ -20,7 +20,10 @@ sealed interface MainScreenState {
             val currentQuestion: Int,
             val questionsCount: Int,
             @StringRes val questionRes: Int,
-        )
+        ) {
+            val progress: Float =
+                if (questionsCount == 0) 0f else currentQuestion.toFloat() / questionsCount
+        }
 
         data class Statistics(
             val progress: Int,

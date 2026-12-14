@@ -28,16 +28,11 @@ import ru.yeahub.main.presentation.style.sectionHeadingTextStyle
 internal fun InterviewTrainerCard(
     currentQuestion: Int,
     questionsCount: Int,
+    progress: Float,
     @StringRes questionRes: Int,
     onInterviewClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val progress = if (questionsCount == 0) {
-        0f
-    } else {
-        currentQuestion.toFloat() / questionsCount
-    }
-
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -132,6 +127,7 @@ private fun InterviewTrainerCardPreview() {
             InterviewTrainerCard(
                 currentQuestion = 10,
                 questionsCount = 45,
+                progress = 0.22f,
                 questionRes = R.string.main_sample_question,
                 onInterviewClick = {},
             )
