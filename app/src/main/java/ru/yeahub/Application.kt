@@ -14,6 +14,7 @@ import ru.yeahub.public_questions.impl.data.di.questionsModule
 import ru.yeahub.questions_or_collections.impl.collectionsAndQuestionsFeatureModule
 import ru.yeahub.selection_specializations.impl.di.specializationFeatureModule
 import timber.log.Timber
+import ru.yeahub.main.di.mainFeatureModule
 
 /**
  * Основной класс приложения, отвечающий за инициализацию компонентов.
@@ -53,7 +54,8 @@ class Application : Application() {
                 CollectionsFeatureModule,
                 detailQuestionFeatureModule,
                 collectionsAndQuestionsFeatureModule,
-                specializationFeatureModule
+                specializationFeatureModule,
+                mainFeatureModule
             )
         }
         // проверка, что модули загружены
