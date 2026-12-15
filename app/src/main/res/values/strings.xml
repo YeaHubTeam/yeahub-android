@@ -29,4 +29,7 @@
     <string name="main_category_software_tester" translatable="false">Software tester</string>
     <string name="main_category_fullstack" translatable="false">Fullstack</string>
     <string name="main_metric_unavailable">—</string>
+    <string name="main_questions_empty">Вопросов пока нет</string>
+    <string name="main_questions_error">Не удалось загрузить вопросы</string>
+    <string name="main_questions_retry">Повторить</string>
 </resources>

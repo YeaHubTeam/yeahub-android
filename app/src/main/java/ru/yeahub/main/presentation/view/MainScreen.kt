@@ -9,9 +9,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import org.koin.androidx.compose.koinViewModel
 import ru.yeahub.R
 import ru.yeahub.core_ui.example.staticPreview.StaticPreview
 import ru.yeahub.core_ui.theme.Theme
@@ -19,6 +22,27 @@ import ru.yeahub.core_ui.theme.YeaHubTheme
 import ru.yeahub.main.presentation.intents.MainScreenEvent
 import ru.yeahub.main.presentation.state.MainScreenState
 import ru.yeahub.main.presentation.state.SectionStatus
+import ru.yeahub.main.presentation.viewmodel.MainScreenViewModel
+
+@Composable
+fun MainRoute(
+    modifier: Modifier = Modifier,
+    viewModel: MainScreenViewModel = koinViewModel(),
+) {
+    val screenState by viewModel.screenState.collectAsStateWithLifecycle()
+
+    when (val state = screenState) {
+        MainScreenState.Initial -> Unit
+
+        is MainScreenState.Content -> {
+            MainScreen(
+                state = state,
+                onEvent = viewModel::onEvent,
+                modifier = modifier,
+            )
+        }
+    }
+}
 
 @Composable
 fun MainScreen(
@@ -63,8 +87,9 @@ fun MainScreen(
         }
 
         QuestionListCard(
-            questions = state.questions.items,
+            state = state.questions,
             onLearnClick = { onEvent(MainScreenEvent.Todo) },
+            onRetryClick = { onEvent(MainScreenEvent.RetryQuestions) },
         )
 
         state.history?.let { history ->
