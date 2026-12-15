@@ -15,5 +15,15 @@ data class HomeScreenState(
 
     val interviewHistory: SectionState<List<InterviewHistoryUiModel>> = SectionState.Loading,
 
-    val collections: SectionState<List<CollectionUiModel>> = SectionState.Loading,
-)
+    val collections: SectionState<List<CollectionUiModel>> = SectionState.Loading
+) {
+    fun getSectionState(section: HomeSection): SectionState<*> {
+        return when (section) {
+            HomeSection.TRAINING -> training
+            HomeSection.INTERVIEW_STATS -> interviewStats
+            HomeSection.QUESTIONS -> questions
+            HomeSection.INTERVIEW_HISTORY -> interviewHistory
+            HomeSection.COLLECTIONS -> collections
+        }
+    }
+}

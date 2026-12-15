@@ -6,6 +6,7 @@ import ru.yeahub.home.impl.presentation.model.InterviewStatsUiModel
 import ru.yeahub.home.impl.presentation.model.InterviewTrainingUiModel
 import ru.yeahub.home.impl.presentation.model.QuestionUiModel
 import ru.yeahub.home.impl.presentation.state.HomeScreenState
+import ru.yeahub.home.impl.presentation.state.SectionState
 import ru.yeahub.ui.R as CoreUiR
 
 object HomeDemoData {
@@ -44,15 +45,17 @@ object HomeDemoData {
         complexity = 10
     )
 
-    val content = HomeScreenState.Content(
-        training = InterviewTrainingUiModel(
-            questionText = questionData.question,
-            currentQuestionNumber = 10,
-            totalQuestions = 45
+    val content = HomeScreenState(
+        training = SectionState.Content(
+            InterviewTrainingUiModel(
+                questionText = questionData.question,
+                currentQuestionNumber = 10,
+                totalQuestions = 45,
+            ),
         ),
-        interviewStats = interviewStats,
-        questions = List(SAMPLE_QUESTION_COUNT) { questionData },
-        interviewHistory = interviewHistory,
-        collections = List(2) { collectionData }
+        interviewStats = SectionState.Content(interviewStats),
+        questions = SectionState.Content(List(SAMPLE_QUESTION_COUNT) { questionData }),
+        interviewHistory = SectionState.Content(interviewHistory),
+        collections = SectionState.Content(List(2) { collectionData }),
     )
 }

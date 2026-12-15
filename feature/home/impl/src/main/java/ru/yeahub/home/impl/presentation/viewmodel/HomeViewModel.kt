@@ -117,6 +117,15 @@ class HomeViewModel(
         }
     }
 
+
+    private fun retrySection(section: HomeSection) {
+        val sectionState = _state.value.getSectionState(section)
+
+        if (sectionState is SectionState.Error) {
+            loadHomeSection(section)
+        }
+    }
+
     private fun <T> loadSection(
         section: HomeSection,
         load: suspend () -> T,
@@ -172,7 +181,7 @@ class HomeViewModel(
             }
 
             is HomeScreenEvent.OnRetryClick -> {
-                loadHomeSection(event.section)
+                retrySection(event.section)
             }
         }
     }
