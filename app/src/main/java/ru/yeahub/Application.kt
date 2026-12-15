@@ -7,6 +7,7 @@ import ru.yeahub.detail_question.impl.di.detailQuestionFeatureModule
 import ru.yeahub.example_details.impl.detailsFeatureModule
 import ru.yeahub.example_home.impl.data.di.questionsMainFeatureModule
 import ru.yeahub.example_profile.impl.profileFeatureModule
+import ru.yeahub.main.di.mainFeatureModule
 import ru.yeahub.navigation_impl.navigationPathModule
 import ru.yeahub.network_impl.networkModule
 import ru.yeahub.public_collections.impl.di.CollectionsFeatureModule
@@ -14,7 +15,6 @@ import ru.yeahub.public_questions.impl.data.di.questionsModule
 import ru.yeahub.questions_or_collections.impl.collectionsAndQuestionsFeatureModule
 import ru.yeahub.selection_specializations.impl.di.specializationFeatureModule
 import timber.log.Timber
-import ru.yeahub.main.di.mainFeatureModule
 
 /**
  * Основной класс приложения, отвечающий за инициализацию компонентов.

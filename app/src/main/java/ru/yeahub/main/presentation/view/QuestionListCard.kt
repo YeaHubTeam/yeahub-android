@@ -25,16 +25,14 @@ import ru.yeahub.R
 import ru.yeahub.core_ui.example.staticPreview.StaticPreview
 import ru.yeahub.core_ui.theme.Theme
 import ru.yeahub.core_ui.theme.YeaHubTheme
+import ru.yeahub.main.presentation.state.MainScreenState
 import ru.yeahub.main.presentation.style.innerCardShadowColor
 import ru.yeahub.main.presentation.style.questionMetricLabelStyle
 import ru.yeahub.main.presentation.style.sectionHeadingTextStyle
 
 @Composable
 internal fun QuestionListCard(
-    questionRes: Int,
-    rating: Int,
-    difficulty: Int,
-    itemCount: Int,
+    questions: List<MainScreenState.Content.Question>,
     onLearnClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -67,11 +65,9 @@ internal fun QuestionListCard(
         Column(
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            repeat(itemCount) {
+            questions.forEach { question ->
                 QuestionPreviewCard(
-                    questionRes = questionRes,
-                    rating = rating,
-                    difficulty = difficulty,
+                    question = question
                 )
             }
         }
@@ -88,10 +84,8 @@ internal fun QuestionListCard(
 
 @Composable
 private fun QuestionPreviewCard(
-    @StringRes questionRes: Int,
-    rating: Int,
-    difficulty: Int,
-    modifier: Modifier = Modifier,
+    question: MainScreenState.Content.Question,
+    modifier: Modifier = Modifier
 ) {
     Column(
         modifier = modifier
@@ -116,7 +110,7 @@ private fun QuestionPreviewCard(
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Text(
-            text = stringResource(questionRes),
+            text = question.title,
             style = Theme.typography.body3,
             color = Theme.colors.black900,
             maxLines = 1,
@@ -132,12 +126,12 @@ private fun QuestionPreviewCard(
         ) {
             QuestionMetric(
                 titleRes = R.string.main_rating,
-                value = rating,
+                value = question.rating,
                 modifier = Modifier.width(106.dp),
             )
             QuestionMetric(
                 titleRes = R.string.main_difficulty,
-                value = difficulty,
+                value = question.difficulty,
                 modifier = Modifier.width(122.dp),
             )
         }
@@ -147,7 +141,7 @@ private fun QuestionPreviewCard(
 @Composable
 private fun QuestionMetric(
     @StringRes titleRes: Int,
-    value: Int,
+    value: Number?,
     modifier: Modifier = Modifier,
 ) {
     Row(
@@ -184,7 +178,7 @@ private fun QuestionMetric(
             contentAlignment = Alignment.Center,
         ) {
             Text(
-                text = value.toString(),
+                text = value?.toString() ?: stringResource(R.string.main_metric_unavailable),
                 style = questionMetricLabelStyle,
                 color = Theme.colors.white900,
                 maxLines = 1,
@@ -204,10 +198,26 @@ private fun QuestionListCardPreview() {
                 .padding(16.dp),
         ) {
             QuestionListCard(
-                questionRes = R.string.main_sample_question,
-                rating = 4,
-                difficulty = 10,
-                itemCount = 3,
+                questions = listOf(
+                    MainScreenState.Content.Question(
+                        id = 1L,
+                        title = stringResource(R.string.main_sample_question),
+                        rating = 4,
+                        difficulty = 10L,
+                    ),
+                    MainScreenState.Content.Question(
+                        id = 2L,
+                        title = stringResource(R.string.main_sample_question),
+                        rating = 5,
+                        difficulty = 7L,
+                    ),
+                    MainScreenState.Content.Question(
+                        id = 3L,
+                        title = stringResource(R.string.main_sample_question),
+                        rating = null,
+                        difficulty = null,
+                    ),
+                ),
                 onLearnClick = {},
             )
         }

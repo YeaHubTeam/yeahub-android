@@ -6,14 +6,12 @@ sealed interface MainScreenState {
 
     data object Initial : MainScreenState
 
-    data object Loading : MainScreenState
-
     data class Content(
-        val trainer: Trainer,
-        val statistics: Statistics,
-        val questions: Questions,
-        val history: History,
-        val collections: Collections,
+        val trainer: Trainer? = null,
+        val statistics: Statistics? = null,
+        val questions: Questions = Questions(),
+        val history: History? = null,
+        val collections: Collections? = null,
     ) : MainScreenState {
 
         data class Trainer(
@@ -34,10 +32,15 @@ sealed interface MainScreenState {
         )
 
         data class Questions(
-            @StringRes val questionRes: Int,
-            val rating: Int,
-            val difficulty: Int,
-            val itemCount: Int,
+            val status: SectionStatus = SectionStatus.LOADING,
+            val items: List<Question> = emptyList(),
+        )
+
+        data class Question(
+            val id: Long,
+            val title: String,
+            val rating: Int?,
+            val difficulty: Long?,
         )
 
         data class History(
@@ -56,6 +59,4 @@ sealed interface MainScreenState {
             @StringRes val secondCategoryRes: Int,
         )
     }
-
-    data object Error : MainScreenState
 }

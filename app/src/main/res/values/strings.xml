@@ -28,4 +28,5 @@
     <string name="main_tag_mobile" translatable="false">Mobile</string>
     <string name="main_category_software_tester" translatable="false">Software tester</string>
     <string name="main_category_fullstack" translatable="false">Fullstack</string>
+    <string name="main_metric_unavailable">—</string>
 </resources>

@@ -10,6 +10,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import ru.yeahub.R
 import ru.yeahub.core_ui.example.staticPreview.StaticPreview
@@ -17,6 +18,7 @@ import ru.yeahub.core_ui.theme.Theme
 import ru.yeahub.core_ui.theme.YeaHubTheme
 import ru.yeahub.main.presentation.intents.MainScreenEvent
 import ru.yeahub.main.presentation.state.MainScreenState
+import ru.yeahub.main.presentation.state.SectionStatus
 
 @Composable
 fun MainScreen(
@@ -39,48 +41,53 @@ fun MainScreen(
     ) {
         MainHeader()
 
-        InterviewTrainerCard(
-            currentQuestion = state.trainer.currentQuestion,
-            questionsCount = state.trainer.questionsCount,
-            progress = state.trainer.progress,
-            questionRes = state.trainer.questionRes,
-            onInterviewClick = { onEvent(MainScreenEvent.Todo) },
-        )
+        state.trainer?.let { trainer ->
+            InterviewTrainerCard(
+                currentQuestion = trainer.currentQuestion,
+                questionsCount = trainer.questionsCount,
+                progress = trainer.progress,
+                questionRes = trainer.questionRes,
+                onInterviewClick = { onEvent(MainScreenEvent.Todo) },
+            )
+        }
 
-        InterviewStatisticsCard(
-            progress = state.statistics.progress,
-            total = state.statistics.total,
-            new = state.statistics.new,
-            inProgress = state.statistics.inProgress,
-            learned = state.statistics.learned,
-            onInterviewClick = { onEvent(MainScreenEvent.Todo) },
-        )
+        state.statistics?.let { statistics ->
+            InterviewStatisticsCard(
+                progress = statistics.progress,
+                total = statistics.total,
+                new = statistics.new,
+                inProgress = statistics.inProgress,
+                learned = statistics.learned,
+                onInterviewClick = { onEvent(MainScreenEvent.Todo) },
+            )
+        }
 
         QuestionListCard(
-            questionRes = state.questions.questionRes,
-            rating = state.questions.rating,
-            difficulty = state.questions.difficulty,
-            itemCount = state.questions.itemCount,
+            questions = state.questions.items,
             onLearnClick = { onEvent(MainScreenEvent.Todo) },
         )
 
-        InterviewHistoryCard(
-            dateRes = state.history.dateRes,
-            itemCount = state.history.itemCount,
-            correctAnswers = state.history.correctAnswers,
-            incorrectAnswers = state.history.incorrectAnswers,
-            onMoreClick = { onEvent(MainScreenEvent.Todo) },
-        )
+        state.history?.let { history ->
+            InterviewHistoryCard(
+                dateRes = history.dateRes,
+                itemCount = history.itemCount,
+                correctAnswers = history.correctAnswers,
+                incorrectAnswers = history.incorrectAnswers,
+                onMoreClick = { onEvent(MainScreenEvent.Todo) },
+            )
+        }
 
-        CollectionsCard(
-            itemCount = state.collections.itemCount,
-            titleRes = state.collections.titleRes,
-            tagResIds = state.collections.tagResIds,
-            questionsCount = state.collections.questionsCount,
-            firstCategoryRes = state.collections.firstCategoryRes,
-            secondCategoryRes = state.collections.secondCategoryRes,
-            onMoreClick = { onEvent(MainScreenEvent.Todo) },
-        )
+        state.collections?.let { collections ->
+            CollectionsCard(
+                itemCount = collections.itemCount,
+                titleRes = collections.titleRes,
+                tagResIds = collections.tagResIds,
+                questionsCount = collections.questionsCount,
+                firstCategoryRes = collections.firstCategoryRes,
+                secondCategoryRes = collections.secondCategoryRes,
+                onMoreClick = { onEvent(MainScreenEvent.Todo) },
+            )
+        }
     }
 }
 
@@ -104,10 +111,27 @@ private fun MainScreenPreview() {
                     learned = 12,
                 ),
                 questions = MainScreenState.Content.Questions(
-                    questionRes = R.string.main_sample_question,
-                    rating = 4,
-                    difficulty = 10,
-                    itemCount = 3,
+                    status = SectionStatus.CONTENT,
+                    items = listOf(
+                        MainScreenState.Content.Question(
+                            id = 1L,
+                            title = stringResource(R.string.main_sample_question),
+                            rating = 4,
+                            difficulty = 10L,
+                        ),
+                        MainScreenState.Content.Question(
+                            id = 2L,
+                            title = stringResource(R.string.main_sample_question),
+                            rating = 5,
+                            difficulty = 7L,
+                        ),
+                        MainScreenState.Content.Question(
+                            id = 3L,
+                            title = stringResource(R.string.main_sample_question),
+                            rating = 3,
+                            difficulty = 6L,
+                        ),
+                    ),
                 ),
                 history = MainScreenState.Content.History(
                     dateRes = R.string.main_sample_interview_date,
