@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import ru.yeahub.main.domain.usecase.GetMainCollectionsUseCase
 import ru.yeahub.main.domain.usecase.GetMainQuestionsUseCase
 import ru.yeahub.main.presentation.intents.MainScreenCommand
 import ru.yeahub.main.presentation.intents.MainScreenEvent
@@ -23,6 +24,7 @@ import timber.log.Timber
 class MainScreenViewModel(
     private val mapper: MainScreenMapper,
     private val getMainQuestionsUseCase: GetMainQuestionsUseCase,
+    private val getMainCollectionsUseCase: GetMainCollectionsUseCase,
 ) : ViewModel() {
 
     private val _screenState = MutableStateFlow(mapper.getScreenState())
@@ -32,14 +34,17 @@ class MainScreenViewModel(
     val commands: SharedFlow<MainScreenCommand> = _commands.asSharedFlow()
 
     private var questionsJob: Job? = null
+    private var collectionsJob: Job? = null
 
     init {
         loadQuestions()
+        loadCollections()
     }
 
     fun onEvent(event: MainScreenEvent) {
         when (event) {
             MainScreenEvent.RetryQuestions -> loadQuestions()
+            MainScreenEvent.RetryCollections -> loadCollections()
 
             MainScreenEvent.Todo -> viewModelScope.launch {
                 _commands.emit(MainScreenCommand.Todo)
@@ -52,46 +57,59 @@ class MainScreenViewModel(
         if (questionsJob?.isActive == true) return
 
         questionsJob = viewModelScope.launch {
-            updateQuestionsState(
-                MainScreenState.Content.Questions(
-                    status = SectionStatus.LOADING,
-                ),
-            )
+            updateContent {
+                it.copy(questions = MainScreenState.Content.Questions())
+            }
 
             val questions = try {
-                getMainQuestionsUseCase()
+                mapper.getQuestionsState(getMainQuestionsUseCase())
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 Timber.e(e, "Ошибка при загрузке вопросов")
-
-                updateQuestionsState(
-                    MainScreenState.Content.Questions(
-                        status = SectionStatus.ERROR,
-                    ),
+                MainScreenState.Content.Questions(
+                    status = SectionStatus.ERROR,
                 )
-                return@launch
             }
 
-            updateQuestionsState(
-                mapper.getQuestionsState(questions),
-            )
+            updateContent { it.copy(questions = questions) }
         }
     }
 
-    private fun updateQuestionsState(
-        questions: MainScreenState.Content.Questions,
-    ) {
-        _screenState.update { state ->
-            when (state) {
-                MainScreenState.Initial -> MainScreenState.Content(
-                    questions = questions,
-                )
+    @Suppress("TooGenericExceptionCaught")
+    private fun loadCollections() {
+        if (collectionsJob?.isActive == true) return
 
-                is MainScreenState.Content -> state.copy(
-                    questions = questions,
+        collectionsJob = viewModelScope.launch {
+            updateContent {
+                it.copy(collections = MainScreenState.Content.Collections())
+            }
+
+            val collections = try {
+                mapper.getCollectionsState(getMainCollectionsUseCase())
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Timber.e(e, "Ошибка при загрузке коллекций")
+                MainScreenState.Content.Collections(
+                    status = SectionStatus.ERROR,
                 )
             }
+
+            updateContent { it.copy(collections = collections) }
+        }
+    }
+
+    private fun updateContent(
+        transform: (MainScreenState.Content) -> MainScreenState.Content,
+    ) {
+        _screenState.update { state ->
+            val content = when (state) {
+                MainScreenState.Initial -> MainScreenState.Content()
+                is MainScreenState.Content -> state
+            }
+
+            transform(content)
         }
     }
 }

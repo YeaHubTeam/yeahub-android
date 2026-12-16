@@ -11,7 +11,7 @@ sealed interface MainScreenState {
         val statistics: Statistics? = null,
         val questions: Questions = Questions(),
         val history: History? = null,
-        val collections: Collections? = null,
+        val collections: Collections = Collections(),
     ) : MainScreenState {
 
         data class Trainer(
@@ -51,12 +51,18 @@ sealed interface MainScreenState {
         )
 
         data class Collections(
-            val itemCount: Int,
-            @StringRes val titleRes: Int,
-            val tagResIds: List<Int>,
+            val status: SectionStatus = SectionStatus.LOADING,
+            val items: List<CollectionItem> = emptyList(),
+        )
+
+        data class CollectionItem(
+            val id: Int,
+            val title: String,
+            val imageUrl: String?,
+            val tags: List<String>,
+            val categories: List<String>,
             val questionsCount: Int,
-            @StringRes val firstCategoryRes: Int,
-            @StringRes val secondCategoryRes: Int,
+            val isFree: Boolean,
         )
     }
 }

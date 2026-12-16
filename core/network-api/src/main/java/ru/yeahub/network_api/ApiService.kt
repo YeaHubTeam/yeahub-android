@@ -48,7 +48,7 @@ interface ApiService {
     suspend fun getPublicCollections(
         page: Int,
         limit: Int,
-        specializationsId: Long,
-        isFree: Boolean
+        specializationsId: Long? = null,
+        isFree: Boolean? = null,
     ): GetCollectionsResponse
 }

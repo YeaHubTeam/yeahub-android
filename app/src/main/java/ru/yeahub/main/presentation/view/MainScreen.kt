@@ -102,17 +102,11 @@ fun MainScreen(
             )
         }
 
-        state.collections?.let { collections ->
-            CollectionsCard(
-                itemCount = collections.itemCount,
-                titleRes = collections.titleRes,
-                tagResIds = collections.tagResIds,
-                questionsCount = collections.questionsCount,
-                firstCategoryRes = collections.firstCategoryRes,
-                secondCategoryRes = collections.secondCategoryRes,
-                onMoreClick = { onEvent(MainScreenEvent.Todo) },
-            )
-        }
+        CollectionsCard(
+            state = state.collections,
+            onMoreClick = { onEvent(MainScreenEvent.Todo) },
+            onRetryClick = { onEvent(MainScreenEvent.RetryCollections) },
+        )
     }
 }
 
@@ -164,18 +158,7 @@ private fun MainScreenPreview() {
                     correctAnswers = 45,
                     incorrectAnswers = 15,
                 ),
-                collections = MainScreenState.Content.Collections(
-                    itemCount = 2,
-                    titleRes = R.string.main_sample_collection_title,
-                    tagResIds = listOf(
-                        R.string.main_tag_frontend,
-                        R.string.main_tag_mobile,
-                        R.string.main_tag_mobile,
-                    ),
-                    questionsCount = 30,
-                    firstCategoryRes = R.string.main_category_software_tester,
-                    secondCategoryRes = R.string.main_category_fullstack,
-                ),
+                collections = previewCollectionsState(),
             ),
             onEvent = {},
             modifier = Modifier.fillMaxWidth(),

@@ -78,6 +78,8 @@ dependencies {
     implementation(libs.androidx.junit.ktx)
     implementation(libs.androidx.runtime.android)
 
+    implementation(libs.coil.compose)
+
     implementation(libs.koin.core)
     implementation(libs.koin.android)
     implementation(libs.koin.compose)

@@ -20,7 +20,6 @@
     <string name="main_more">Подробнее</string>
     <string name="main_collections_title">Коллекции</string>
     <string name="main_for_participants">Для участников</string>
-    <string name="main_questions_count">%1$d вопросов</string>
     <string name="main_sample_question">Что такое Virtual DOM, и как он работает?</string>
     <string name="main_sample_interview_date" translatable="false">15/04/2024</string>
     <string name="main_sample_collection_title">Что такое Virtual DOM, и как он работает? Митап True Tech Go</string>
@@ -32,4 +31,14 @@
     <string name="main_questions_empty">Вопросов пока нет</string>
     <string name="main_questions_error">Не удалось загрузить вопросы</string>
     <string name="main_questions_retry">Повторить</string>
+    <string name="main_collections_empty">Коллекций пока нет</string>
+    <string name="main_collections_error">Не удалось загрузить коллекции</string>
+    <string name="main_collections_retry">Повторить</string>
+
+    <plurals name="main_questions_count">
+        <item quantity="one">%1$d вопрос</item>
+        <item quantity="few">%1$d вопроса</item>
+        <item quantity="many">%1$d вопросов</item>
+        <item quantity="other">%1$d вопросов</item>
+    </plurals>
 </resources>

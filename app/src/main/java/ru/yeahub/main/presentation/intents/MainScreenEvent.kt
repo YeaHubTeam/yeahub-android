@@ -4,5 +4,7 @@ sealed interface MainScreenEvent {
 
     data object RetryQuestions : MainScreenEvent
 
+    data object RetryCollections : MainScreenEvent
+
     data object Todo : MainScreenEvent
 }
