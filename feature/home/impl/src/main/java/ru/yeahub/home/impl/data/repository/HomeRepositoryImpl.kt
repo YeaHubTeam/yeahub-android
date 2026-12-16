@@ -1,6 +1,9 @@
 package ru.yeahub.home.impl.data.repository
 
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import ru.yeahub.home.impl.data.mapper.toDomain
+import ru.yeahub.home.impl.data.remote.InterviewHistoryFilters
 import ru.yeahub.home.impl.data.remote.api.HomeApi
 import ru.yeahub.home.impl.domain.model.CollectionModel
 import ru.yeahub.home.impl.domain.model.InterviewHistoryModel
@@ -9,13 +12,16 @@ import ru.yeahub.home.impl.domain.model.InterviewTrainingModel
 import ru.yeahub.home.impl.domain.model.QuestionModel
 import ru.yeahub.home.impl.domain.repository.HomeRepository
 import ru.yeahub.network_api.ApiService
+import ru.yeahub.home.impl.data.session.HomeSession
+import ru.yeahub.home.impl.domain.exception.HomeSectionUnavailableException
 
 private const val HOME_QUESTION_LIMIT = 3
-private const val SAMPLE_INTERVIEW_COUNT = 4
 
 class HomeRepositoryImpl(
     private val apiService: ApiService,
-    private val homeApi: HomeApi
+    private val homeApi: HomeApi,
+    private val session: HomeSession?,
+    private val historyFilters: InterviewHistoryFilters?
 ) : HomeRepository {
 
     override suspend fun getQuestions(): List<QuestionModel> {
@@ -29,31 +35,60 @@ class HomeRepositoryImpl(
     }
 
     override suspend fun getActiveTraining(): InterviewTrainingModel {
-        return InterviewTrainingModel(
-            questionText = "Что такое Virtual DOM, и как он работает?",
-            currentQuestionNumber = 10,
-            totalQuestions = 45
+        val currentSession = requireSession()
+
+        val response = homeApi.getActiveTraining(
+            profileId = currentSession.profileId,
+            authorization = currentSession.authorization,
         )
+
+        return response.toDomain()
+            ?: throw HomeSectionUnavailableException("Нет активной тренировки")
     }
 
     override suspend fun getInterviewHistory(): List<InterviewHistoryModel> {
-        return (1..SAMPLE_INTERVIEW_COUNT).map { number ->
-            InterviewHistoryModel(
-                interviewDate = "2024-04-15T00:00:00Z",
-                interviewNumber = number,
-                positiveCount = 45,
-                negativeCount = 15
-            )
-        }
+        val currentSession = requireSession()
+
+        val filters = historyFilters
+            ?: throw HomeSectionUnavailableException("Нет фильтров истории")
+
+        val response = homeApi.getInterviewHistory(
+            profileId = currentSession.profileId,
+            authorization = currentSession.authorization,
+            startAfter = filters.startAfter,
+            startBefore = filters.startBefore,
+            fullCount = filters.fullCount,
+            successCount = filters.successCount,
+            skills = filters.skills,
+        )
+
+        return response.data.map { it.toDomain() }
     }
 
     override suspend fun getInterviewStats(): InterviewStatsModel {
-        return InterviewStatsModel(
-            chartPercent = 0.75f,
-            total = 20,
-            new = 50,
-            inProcess = 120,
-            studied = 12
-        )
+        val currentSession = requireSession()
+
+        return coroutineScope {
+            val stats = async {
+                homeApi.getInterviewStats(
+                    profileId = currentSession.profileId,
+                    authorization = currentSession.authorization,
+                )
+            }
+
+            val progress = async {
+                homeApi.getProgress(
+                    profileId = currentSession.profileId,
+                    authorization = currentSession.authorization,
+                )
+            }
+
+            stats.await().toDomain(progress.await())
+        }
+    }
+
+    private fun requireSession(): HomeSession {
+        return session
+            ?: throw HomeSectionUnavailableException("Нет сессии пользователя")
     }
 }

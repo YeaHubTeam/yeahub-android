@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import retrofit2.HttpException
+import ru.yeahub.home.impl.domain.exception.HomeSectionUnavailableException
 import ru.yeahub.home.impl.domain.usecase.GetHomeActiveTrainingUseCase
 import ru.yeahub.home.impl.domain.usecase.GetHomeCollectionsUseCase
 import ru.yeahub.home.impl.domain.usecase.GetHomeInterviewHistoryUseCase
@@ -138,6 +139,9 @@ class HomeViewModel(
 
             val result: SectionState<T> = try {
                 SectionState.Content(load())
+            } catch (e: HomeSectionUnavailableException) {
+                Log.i(TAG, "Секция $section недоступна: ${e.message}")
+                SectionState.Error
             } catch (e: IOException) {
                 Log.e(TAG, "Ошибка загрузки $section", e)
                 SectionState.Error

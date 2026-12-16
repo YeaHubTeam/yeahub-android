@@ -32,6 +32,8 @@ val homeFeatureModule = module {
         HomeRepositoryImpl(
             apiService = get(),
             homeApi = get(),
+            session = homeSession(),
+            historyFilters = homeHistoryFilters()
         )
     }
 

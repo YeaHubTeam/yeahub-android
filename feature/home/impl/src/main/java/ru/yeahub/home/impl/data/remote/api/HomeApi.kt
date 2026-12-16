@@ -12,9 +12,11 @@ import ru.yeahub.network_api.models.GetCollectionsResponse
 interface HomeApi {
 
     @GET("interview-preparation/quizzes/active/{profileId}")
-    suspend fun getActiveTraning(
+    suspend fun getActiveTraining(
         @Path("profileId") profileId: String,
         @Header("Authorization") authorization: String,
+        @Query("page") page: Int = 1,
+        @Query("limit") limit: Int = 1,
     ): ActiveTrainingResponse
 
     @GET("interview-preparation/quizzes/history/{profileId}")
