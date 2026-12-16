@@ -4,10 +4,13 @@ import retrofit2.http.GET
 import retrofit2.http.Path
 import retrofit2.http.Query
 import ru.yeahub.network_api.ApiService
+import ru.yeahub.network_api.models.GetActiveQuizzesResponse
 import ru.yeahub.network_api.models.GetAuthProfileResponse
 import ru.yeahub.network_api.models.GetCollectionsResponse
+import ru.yeahub.network_api.models.GetProfileStatisticResponse
 import ru.yeahub.network_api.models.GetPublicQuestionResponse
 import ru.yeahub.network_api.models.GetPublicQuestionsResponse
+import ru.yeahub.network_api.models.GetQuizzesHistoryResponse
 import ru.yeahub.network_api.models.GetSkillsResponse
 import ru.yeahub.network_api.models.GetSpecializationResponse
 import ru.yeahub.network_api.models.GetSpecializationsResponse
@@ -65,4 +68,28 @@ interface RetrofitApiService : ApiService {
 
     @GET("auth/profile")
     override suspend fun getAuthProfile(): GetAuthProfileResponse
+
+    @GET("interview-preparation/quizzes/history/{profileId}")
+    override suspend fun getQuizzesHistory(
+        @Path("profileId") profileId: String,
+        @Query("page") page: Int,
+        @Query("limit") limit: Int,
+    ): GetQuizzesHistoryResponse
+
+    @GET("interview-preparation/stat/{profileId}")
+    override suspend fun getProfileStatistic(
+        @Path("profileId") profileId: String,
+    ): GetProfileStatisticResponse
+
+    @GET("interview-preparation/progress/{profileId}")
+    override suspend fun getProfileProgress(
+        @Path("profileId") profileId: String,
+    ): Double
+
+    @GET("interview-preparation/quizzes/active/{profileId}")
+    override suspend fun getActiveQuizzes(
+        @Path("profileId") profileId: String,
+        @Query("page") page: Int,
+        @Query("limit") limit: Int,
+    ): GetActiveQuizzesResponse
 }
