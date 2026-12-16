@@ -1,6 +1,5 @@
 package ru.yeahub.main.presentation.view
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -20,6 +19,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import coil.compose.AsyncImage
 import ru.yeahub.R
 import ru.yeahub.core_ui.example.staticPreview.StaticPreview
 import ru.yeahub.core_ui.theme.Theme
@@ -27,6 +27,7 @@ import ru.yeahub.core_ui.theme.YeaHubTheme
 
 @Composable
 internal fun MainHeader(
+    avatarUrl: String?,
     modifier: Modifier = Modifier,
 ) {
     Row(
@@ -50,8 +51,12 @@ internal fun MainHeader(
                 .clip(RoundedCornerShape(12.dp)),
             contentAlignment = Alignment.Center,
         ) {
-            Image(
-                painter = painterResource(R.drawable.avatar_off),
+            val placeholder = painterResource(R.drawable.avatar_off)
+            AsyncImage(
+                model = avatarUrl,
+                placeholder = placeholder,
+                fallback = placeholder,
+                error = placeholder,
                 contentDescription = null,
                 modifier = Modifier
                     .fillMaxSize()
@@ -72,7 +77,7 @@ private fun MainHeaderPreview() {
                 .background(Theme.colors.black10)
                 .padding(16.dp),
         ) {
-            MainHeader()
+            MainHeader(avatarUrl = null)
         }
     }
 }

@@ -63,9 +63,12 @@ fun MainScreen(
             ),
         verticalArrangement = Arrangement.spacedBy(24.dp),
     ) {
-        MainHeader()
+        MainHeader(avatarUrl = state.avatarUrl)
 
-        state.trainer?.let { trainer ->
+        val trainer = state.trainer
+        if (trainer == null) {
+            PersonalSectionPlaceholder(titleRes = R.string.main_interview_trainer_title)
+        } else {
             InterviewTrainerCard(
                 currentQuestion = trainer.currentQuestion,
                 questionsCount = trainer.questionsCount,
@@ -75,7 +78,10 @@ fun MainScreen(
             )
         }
 
-        state.statistics?.let { statistics ->
+        val statistics = state.statistics
+        if (statistics == null) {
+            PersonalSectionPlaceholder(titleRes = R.string.main_interview_statistics_title)
+        } else {
             InterviewStatisticsCard(
                 progress = statistics.progress,
                 total = statistics.total,
@@ -92,7 +98,10 @@ fun MainScreen(
             onRetryClick = { onEvent(MainScreenEvent.RetryQuestions) },
         )
 
-        state.history?.let { history ->
+        val history = state.history
+        if (history == null) {
+            PersonalSectionPlaceholder(titleRes = R.string.main_history_title)
+        } else {
             InterviewHistoryCard(
                 dateRes = history.dateRes,
                 itemCount = history.itemCount,

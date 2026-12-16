@@ -4,6 +4,7 @@ import retrofit2.http.GET
 import retrofit2.http.Path
 import retrofit2.http.Query
 import ru.yeahub.network_api.ApiService
+import ru.yeahub.network_api.models.GetAuthProfileResponse
 import ru.yeahub.network_api.models.GetCollectionsResponse
 import ru.yeahub.network_api.models.GetPublicQuestionResponse
 import ru.yeahub.network_api.models.GetPublicQuestionsResponse
@@ -61,4 +62,7 @@ interface RetrofitApiService : ApiService {
         @Query("specializations") specializationsId: Long?,
         @Query("isFree") isFree: Boolean?,
     ): GetCollectionsResponse
+
+    @GET("auth/profile")
+    override suspend fun getAuthProfile(): GetAuthProfileResponse
 }

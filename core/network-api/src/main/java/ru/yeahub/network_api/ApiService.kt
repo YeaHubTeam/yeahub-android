@@ -1,5 +1,6 @@
 package ru.yeahub.network_api
 
+import ru.yeahub.network_api.models.GetAuthProfileResponse
 import ru.yeahub.network_api.models.GetCollectionsResponse
 import ru.yeahub.network_api.models.GetPublicQuestionResponse
 import ru.yeahub.network_api.models.GetPublicQuestionsResponse
@@ -51,4 +52,6 @@ interface ApiService {
         specializationsId: Long? = null,
         isFree: Boolean? = null,
     ): GetCollectionsResponse
+
+    suspend fun getAuthProfile(): GetAuthProfileResponse
 }

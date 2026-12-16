@@ -7,6 +7,7 @@ sealed interface MainScreenState {
     data object Initial : MainScreenState
 
     data class Content(
+        val avatarUrl: String? = null,
         val trainer: Trainer? = null,
         val statistics: Statistics? = null,
         val questions: Questions = Questions(),
