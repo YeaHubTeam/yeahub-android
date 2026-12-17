@@ -63,7 +63,7 @@ fun InterviewHistoryCard(
             )
 
             Text(
-                text = "Собеседование № ${interview.interviewNumber}",
+                text = interview.interviewNumber?.let { "Собеседование № $it" } ?: "Собеседование",
                 modifier = Modifier.offset(y = 0.5.dp),
                 style = HomeTypography.historyCardTitle,
                 color = Theme.colors.black900
@@ -99,7 +99,7 @@ fun InterviewHistoryCard(
 private fun InterviewResult(
     icon: Int,
     description: String,
-    count: Int
+    count: Int?
 ) {
     Row(
         horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -112,7 +112,7 @@ private fun InterviewResult(
             modifier = Modifier.size(24.dp)
         )
         Text(
-            text = count.toString(),
+            text = count?.toString() ?: "—",
             style = HomeTypography.historyResultText.copy(
                 fontSize = 16.sp,
                 lineHeight = 20.8.sp,

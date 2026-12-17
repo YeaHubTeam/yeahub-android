@@ -6,7 +6,7 @@ import org.koin.core.context.startKoin
 import ru.yeahub.detail_question.impl.di.detailQuestionFeatureModule
 import ru.yeahub.example_details.impl.detailsFeatureModule
 import ru.yeahub.example_profile.impl.profileFeatureModule
-import ru.yeahub.home.impl.homeFeatureModule
+import ru.yeahub.home.impl.di.homeFeatureModule
 import ru.yeahub.navigation_impl.navigationPathModule
 import ru.yeahub.network_impl.networkModule
 import ru.yeahub.public_collections.impl.di.CollectionsFeatureModule

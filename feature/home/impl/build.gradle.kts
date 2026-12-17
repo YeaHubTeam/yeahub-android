@@ -30,10 +30,15 @@ android {
 dependencies {
     implementation(project(":core:navigation-api"))
     implementation(project(":core:ui"))
+    implementation(project(":core:network-api"))
 
     implementation(libs.androidx.appcompat)
     implementation(platform(libs.androidx.compose.bom))
     implementation("androidx.compose.foundation:foundation:1.9.0")
+    implementation(libs.koin.android)
+    implementation(libs.koin.compose)
+    implementation(libs.retrofit.core)
+    implementation(libs.coil.compose)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.lifecycle.viewmodel.ktx)
