@@ -8,13 +8,9 @@ import ru.yeahub.home.impl.presentation.model.QuestionUiModel
 
 data class HomeScreenState(
     val training: SectionState<InterviewTrainingUiModel> = SectionState.Loading,
-
     val interviewStats: SectionState<InterviewStatsUiModel> = SectionState.Loading,
-
     val questions: SectionState<List<QuestionUiModel>> = SectionState.Loading,
-
     val interviewHistory: SectionState<List<InterviewHistoryUiModel>> = SectionState.Loading,
-
     val collections: SectionState<List<CollectionUiModel>> = SectionState.Loading
 ) {
     fun getSectionState(section: HomeSection): SectionState<*> {

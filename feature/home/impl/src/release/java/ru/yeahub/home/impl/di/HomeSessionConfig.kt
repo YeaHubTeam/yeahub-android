@@ -2,4 +2,4 @@ package ru.yeahub.home.impl.di
 
 import ru.yeahub.home.impl.data.session.HomeSession
 
-internal fun homeSession(): HomeSession? = null
+internal val homeSession: HomeSession? = null

@@ -40,7 +40,6 @@ class HomeViewModel(
     private val _command = MutableSharedFlow<HomeScreenCommand>()
     val command: SharedFlow<HomeScreenCommand> = _command.asSharedFlow()
 
-
     init {
         HomeSection.entries.forEach(::loadHomeSection)
     }
@@ -81,7 +80,6 @@ class HomeViewModel(
         )
     }
 
-
     private fun loadInterviewHistory() {
         loadSection(
             section = HomeSection.INTERVIEW_HISTORY,
@@ -93,7 +91,6 @@ class HomeViewModel(
             },
         )
     }
-
 
     private fun loadCollections() {
         loadSection(
@@ -107,7 +104,6 @@ class HomeViewModel(
         )
     }
 
-
     private fun loadHomeSection(section: HomeSection) {
         when (section) {
             HomeSection.TRAINING -> loadTraining()
@@ -117,7 +113,6 @@ class HomeViewModel(
             HomeSection.COLLECTIONS -> loadCollections()
         }
     }
-
 
     private fun retrySection(section: HomeSection) {
         val sectionState = _state.value.getSectionState(section)
@@ -154,9 +149,7 @@ class HomeViewModel(
                 it.reduce(result)
             }
         }
-
     }
-
 
     fun onEvent(event: HomeScreenEvent) {
         when (event) {
@@ -199,5 +192,4 @@ class HomeViewModel(
     private companion object {
         const val TAG = "HomeViewModel"
     }
-
 }

@@ -86,7 +86,7 @@ private fun HomeSectionError(
 
 @Preview(name = "Загрузка, ошибка и данные", widthDp = 390, showBackground = true)
 @Composable
-private fun HomeSectionContentPreview() {
+internal fun HomeSectionContentPreview() {
     YeaHubTheme {
         Column(
             modifier = Modifier

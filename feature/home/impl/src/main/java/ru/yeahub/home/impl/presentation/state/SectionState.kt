@@ -1,6 +1,5 @@
 package ru.yeahub.home.impl.presentation.state
 
-
 sealed interface SectionState<out T> {
 
     data object Loading : SectionState<Nothing>
