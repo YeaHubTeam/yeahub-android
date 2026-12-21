@@ -1,18 +1,17 @@
 package ru.yeahub.main.presentation.view
 
 import androidx.annotation.DrawableRes
-import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,30 +26,32 @@ import ru.yeahub.R
 import ru.yeahub.core_ui.example.staticPreview.StaticPreview
 import ru.yeahub.core_ui.theme.Theme
 import ru.yeahub.core_ui.theme.YeaHubTheme
+import ru.yeahub.main.presentation.state.MainScreenState
+import ru.yeahub.main.presentation.state.SectionStatus
 import ru.yeahub.main.presentation.style.historyDateTextStyle
 import ru.yeahub.main.presentation.style.historyTitleTextStyle
 import ru.yeahub.main.presentation.style.innerCardShadowColor
 import ru.yeahub.main.presentation.style.sectionHeadingTextStyle
 
+private const val PREVIEW_HISTORY_COUNT = 4
+
 @Composable
 internal fun InterviewHistoryCard(
-    @StringRes dateRes: Int,
-    itemCount: Int,
-    correctAnswers: Int,
-    incorrectAnswers: Int,
+    state: MainScreenState.Content.History,
+    onRetryClick: () -> Unit,
     onMoreClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .height(554.dp)
             .background(
                 color = Theme.colors.white900,
                 shape = RoundedCornerShape(16.dp),
             )
             .padding(16.dp),
-        horizontalAlignment = Alignment.End,
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Text(
             text = stringResource(R.string.main_history_title),
@@ -60,42 +61,57 @@ internal fun InterviewHistoryCard(
             maxLines = 1,
         )
 
-        Spacer(modifier = Modifier.height(16.dp))
+        when (state.status) {
+            SectionStatus.LOADING -> {
+                CircularProgressIndicator(color = Theme.colors.purple700)
+            }
 
-        Column(
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            repeat(itemCount) { index ->
-                InterviewHistoryItem(
-                    dateRes = dateRes,
-                    interviewNumber = index + 1,
-                    correctAnswers = correctAnswers,
-                    incorrectAnswers = incorrectAnswers,
+            SectionStatus.CONTENT -> {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    state.items.forEach { item ->
+                        InterviewHistoryItem(item = item)
+                    }
+                }
+
+                MainActionButton(
+                    text = stringResource(R.string.main_more),
+                    onClick = onMoreClick,
+                    modifier = Modifier.align(Alignment.End),
+                )
+            }
+
+            SectionStatus.EMPTY -> {
+                Text(
+                    text = stringResource(R.string.main_history_empty),
+                    style = Theme.typography.body3,
+                    color = Theme.colors.black500,
+                )
+            }
+
+            SectionStatus.ERROR -> {
+                Text(
+                    text = stringResource(R.string.main_history_error),
+                    style = Theme.typography.body3,
+                    color = Theme.colors.black500,
+                )
+                MainActionButton(
+                    text = stringResource(R.string.main_history_retry),
+                    onClick = onRetryClick,
                 )
             }
         }
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        MainActionButton(
-            text = stringResource(R.string.main_more),
-            onClick = onMoreClick,
-        )
     }
 }
 
 @Composable
 private fun InterviewHistoryItem(
-    @StringRes dateRes: Int,
-    interviewNumber: Int,
-    correctAnswers: Int,
-    incorrectAnswers: Int,
+    item: MainScreenState.Content.HistoryItem,
     modifier: Modifier = Modifier,
 ) {
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .height(102.dp)
+            .heightIn(min = 102.dp)
             .shadow(
                 elevation = 10.dp,
                 shape = RoundedCornerShape(12.dp),
@@ -110,28 +126,31 @@ private fun InterviewHistoryItem(
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Text(
-            text = stringResource(dateRes),
+            text = item.date ?: stringResource(R.string.main_metric_unavailable),
             style = historyDateTextStyle,
             color = Theme.colors.black400,
             maxLines = 1,
         )
         Text(
-            text = stringResource(R.string.main_interview_number, interviewNumber),
+            text = stringResource(
+                R.string.main_interview_number,
+                item.number?.toString() ?: stringResource(R.string.main_metric_unavailable),
+            ),
             style = historyTitleTextStyle,
             color = Theme.colors.black900,
             maxLines = 1,
         )
         InterviewResult(
-            correctAnswers = correctAnswers,
-            incorrectAnswers = incorrectAnswers,
+            correctAnswers = item.correctAnswers,
+            incorrectAnswers = item.incorrectAnswers,
         )
     }
 }
 
 @Composable
 private fun InterviewResult(
-    correctAnswers: Int,
-    incorrectAnswers: Int,
+    correctAnswers: Int?,
+    incorrectAnswers: Int?,
     modifier: Modifier = Modifier,
 ) {
     Row(
@@ -159,7 +178,7 @@ private fun InterviewResult(
 @Composable
 private fun InterviewResultValue(
     @DrawableRes icon: Int,
-    value: Int,
+    value: Int?,
     modifier: Modifier = Modifier,
 ) {
     Row(
@@ -174,7 +193,7 @@ private fun InterviewResultValue(
             tint = Color.Unspecified,
         )
         Text(
-            text = value.toString(),
+            text = value?.toString() ?: stringResource(R.string.main_metric_unavailable),
             style = historyDateTextStyle,
             color = Theme.colors.black600,
             maxLines = 1,
@@ -193,12 +212,27 @@ private fun InterviewHistoryCardPreview() {
                 .padding(16.dp),
         ) {
             InterviewHistoryCard(
-                dateRes = R.string.main_sample_interview_date,
-                itemCount = 4,
-                correctAnswers = 45,
-                incorrectAnswers = 15,
+                state = previewHistoryState(),
+                onRetryClick = {},
                 onMoreClick = {},
             )
         }
     }
+}
+
+@Composable
+internal fun previewHistoryState(): MainScreenState.Content.History {
+    val date = stringResource(R.string.main_sample_interview_date)
+    return MainScreenState.Content.History(
+        status = SectionStatus.CONTENT,
+        items = List(PREVIEW_HISTORY_COUNT) { index ->
+            MainScreenState.Content.HistoryItem(
+                id = index.toString(),
+                date = date,
+                number = index + 1,
+                correctAnswers = 45,
+                incorrectAnswers = 15,
+            )
+        },
+    )
 }

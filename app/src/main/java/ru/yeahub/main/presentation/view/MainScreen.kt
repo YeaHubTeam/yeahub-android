@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -44,14 +46,29 @@ fun MainRoute(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(
     state: MainScreenState.Content,
     onEvent: (MainScreenEvent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    PullToRefreshBox(
+        isRefreshing = state.isRefreshing,
+        onRefresh = { onEvent(MainScreenEvent.Refresh) },
+        modifier = modifier.fillMaxSize(),
+    ) {
+        MainContent(state = state, onEvent = onEvent)
+    }
+}
+
+@Composable
+private fun MainContent(
+    state: MainScreenState.Content,
+    onEvent: (MainScreenEvent) -> Unit,
+) {
     Column(
-        modifier = modifier
+        modifier = Modifier
             .fillMaxSize()
             .background(Theme.colors.black10)
             .verticalScroll(rememberScrollState())
@@ -70,10 +87,8 @@ fun MainScreen(
             PersonalSectionPlaceholder(titleRes = R.string.main_interview_trainer_title)
         } else {
             InterviewTrainerCard(
-                currentQuestion = trainer.currentQuestion,
-                questionsCount = trainer.questionsCount,
-                progress = trainer.progress,
-                questionRes = trainer.questionRes,
+                state = trainer,
+                onRetryClick = { onEvent(MainScreenEvent.RetryTrainer) },
                 onInterviewClick = { onEvent(MainScreenEvent.Todo) },
             )
         }
@@ -83,11 +98,8 @@ fun MainScreen(
             PersonalSectionPlaceholder(titleRes = R.string.main_interview_statistics_title)
         } else {
             InterviewStatisticsCard(
-                progress = statistics.progress,
-                total = statistics.total,
-                new = statistics.new,
-                inProgress = statistics.inProgress,
-                learned = statistics.learned,
+                state = statistics,
+                onRetryClick = { onEvent(MainScreenEvent.RetryStatistics) },
                 onInterviewClick = { onEvent(MainScreenEvent.Todo) },
             )
         }
@@ -103,10 +115,8 @@ fun MainScreen(
             PersonalSectionPlaceholder(titleRes = R.string.main_history_title)
         } else {
             InterviewHistoryCard(
-                dateRes = history.dateRes,
-                itemCount = history.itemCount,
-                correctAnswers = history.correctAnswers,
-                incorrectAnswers = history.incorrectAnswers,
+                state = history,
+                onRetryClick = { onEvent(MainScreenEvent.RetryHistory) },
                 onMoreClick = { onEvent(MainScreenEvent.Todo) },
             )
         }
@@ -126,18 +136,8 @@ private fun MainScreenPreview() {
     YeaHubTheme {
         MainScreen(
             state = MainScreenState.Content(
-                trainer = MainScreenState.Content.Trainer(
-                    currentQuestion = 10,
-                    questionsCount = 45,
-                    questionRes = R.string.main_sample_question,
-                ),
-                statistics = MainScreenState.Content.Statistics(
-                    progress = 75,
-                    total = 20,
-                    new = 50,
-                    inProgress = 120,
-                    learned = 12,
-                ),
+                trainer = previewTrainerState(),
+                statistics = previewStatisticsState(),
                 questions = MainScreenState.Content.Questions(
                     status = SectionStatus.CONTENT,
                     items = listOf(
@@ -161,12 +161,7 @@ private fun MainScreenPreview() {
                         ),
                     ),
                 ),
-                history = MainScreenState.Content.History(
-                    dateRes = R.string.main_sample_interview_date,
-                    itemCount = 4,
-                    correctAnswers = 45,
-                    incorrectAnswers = 15,
-                ),
+                history = previewHistoryState(),
                 collections = previewCollectionsState(),
             ),
             onEvent = {},
