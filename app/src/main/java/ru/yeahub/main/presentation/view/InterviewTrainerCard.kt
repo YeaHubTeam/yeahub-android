@@ -1,14 +1,15 @@
 package ru.yeahub.main.presentation.view
 
-import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -22,26 +23,21 @@ import ru.yeahub.R
 import ru.yeahub.core_ui.example.staticPreview.StaticPreview
 import ru.yeahub.core_ui.theme.Theme
 import ru.yeahub.core_ui.theme.YeaHubTheme
+import ru.yeahub.main.presentation.state.MainScreenState
+import ru.yeahub.main.presentation.state.SectionStatus
 import ru.yeahub.main.presentation.style.sectionHeadingTextStyle
 
 @Composable
 internal fun InterviewTrainerCard(
-    currentQuestion: Int,
-    questionsCount: Int,
-    @StringRes questionRes: Int,
+    state: MainScreenState.Content.Trainer,
+    onRetryClick: () -> Unit,
     onInterviewClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val progress = if (questionsCount == 0) {
-        0f
-    } else {
-        currentQuestion.toFloat() / questionsCount
-    }
-
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .height(176.dp)
+            .heightIn(min = if (state.status == SectionStatus.CONTENT) 176.dp else 0.dp)
             .shadow(
                 elevation = 10.dp,
                 shape = RoundedCornerShape(16.dp),
@@ -63,37 +59,66 @@ internal fun InterviewTrainerCard(
         )
 
         Spacer(modifier = Modifier.height(12.dp))
-        InterviewProgressBar(progress = progress)
-        Spacer(modifier = Modifier.height(8.dp))
+        when (state.status) {
+            SectionStatus.LOADING -> {
+                CircularProgressIndicator(
+                    modifier = Modifier.align(Alignment.CenterHorizontally),
+                    color = Theme.colors.purple700,
+                )
+            }
 
-        Text(
-            text = stringResource(
-                R.string.main_quiz_progress,
-                currentQuestion,
-                questionsCount,
-            ),
-            style = Theme.typography.body2Accent,
-            color = Theme.colors.black500,
-            maxLines = 1,
-        )
+            SectionStatus.CONTENT -> {
+                InterviewProgressBar(progress = state.progress)
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = stringResource(
+                        R.string.main_quiz_progress,
+                        state.currentQuestion,
+                        state.questionsCount,
+                    ),
+                    style = Theme.typography.body2Accent,
+                    color = Theme.colors.black500,
+                    maxLines = 1,
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+                Text(
+                    text = state.question,
+                    style = Theme.typography.body3Accent,
+                    color = Theme.colors.black900,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.weight(1f))
+                MainActionButton(
+                    text = stringResource(R.string.main_start_interview),
+                    onClick = onInterviewClick,
+                    modifier = Modifier.align(Alignment.End),
+                )
+            }
 
-        Spacer(modifier = Modifier.height(12.dp))
+            SectionStatus.EMPTY -> {
+                Text(
+                    text = stringResource(R.string.main_trainer_empty),
+                    style = Theme.typography.body3,
+                    color = Theme.colors.black500,
+                )
+            }
 
-        Text(
-            text = stringResource(questionRes),
-            style = Theme.typography.body3Accent,
-            color = Theme.colors.black900,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-
-        Spacer(modifier = Modifier.weight(1f))
-
-        MainActionButton(
-            text = stringResource(R.string.main_start_interview),
-            onClick = onInterviewClick,
-            modifier = Modifier.align(Alignment.End),
-        )
+            SectionStatus.ERROR -> {
+                Text(
+                    text = stringResource(R.string.main_trainer_error),
+                    style = Theme.typography.body3,
+                    color = Theme.colors.black500,
+                )
+                Spacer(modifier = Modifier.height(16.dp))
+                MainActionButton(
+                    text = stringResource(R.string.main_trainer_retry),
+                    onClick = onRetryClick,
+                    modifier = Modifier.align(Alignment.CenterHorizontally),
+                )
+            }
+        }
     }
 }
 
@@ -130,11 +155,19 @@ private fun InterviewTrainerCardPreview() {
                 .padding(16.dp),
         ) {
             InterviewTrainerCard(
-                currentQuestion = 10,
-                questionsCount = 45,
-                questionRes = R.string.main_sample_question,
+                state = previewTrainerState(),
+                onRetryClick = {},
                 onInterviewClick = {},
             )
         }
     }
 }
+
+@Composable
+internal fun previewTrainerState(): MainScreenState.Content.Trainer =
+    MainScreenState.Content.Trainer(
+        status = SectionStatus.CONTENT,
+        currentQuestion = 10,
+        questionsCount = 45,
+        question = stringResource(R.string.main_sample_question),
+    )

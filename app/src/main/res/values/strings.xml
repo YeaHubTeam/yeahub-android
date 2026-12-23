@@ -2,9 +2,15 @@
     <string name="app_name">YeaHub</string>
     <string name="main_screen_title">Главная</string>
     <string name="main_interview_trainer_title">Тренажёр собеседований</string>
+    <string name="main_trainer_empty">Нет активных собеседований</string>
+    <string name="main_trainer_error">Не удалось загрузить тренажёр собеседований</string>
+    <string name="main_trainer_retry">Повторить</string>
     <string name="main_quiz_progress">Вопрос викторины %1$d из %2$d</string>
     <string name="main_start_interview">Пройти собеседование</string>
     <string name="main_interview_statistics_title">Статистика собеседований</string>
+    <string name="main_statistics_empty">Статистики пока нет</string>
+    <string name="main_statistics_error">Не удалось загрузить статистику собеседований</string>
+    <string name="main_statistics_retry">Повторить</string>
     <string name="main_interview_progress">%1$d%%\nпройдено</string>
     <string name="main_statistic_total">Всего</string>
     <string name="main_statistic_new">Новые</string>
@@ -15,12 +21,14 @@
     <string name="main_difficulty">Сложность:</string>
     <string name="main_learn">Изучить</string>
     <string name="main_history_title">История собеседований</string>
-    <string name="main_interview_number">Собеседование № %1$d</string>
+    <string name="main_interview_number">Собеседование № %1$s</string>
+    <string name="main_history_empty">Собеседований пока нет</string>
+    <string name="main_history_error">Не удалось загрузить историю собеседований</string>
+    <string name="main_history_retry">Повторить</string>
     <string name="main_result">Результат:</string>
     <string name="main_more">Подробнее</string>
     <string name="main_collections_title">Коллекции</string>
     <string name="main_for_participants">Для участников</string>
-    <string name="main_questions_count">%1$d вопросов</string>
     <string name="main_sample_question">Что такое Virtual DOM, и как он работает?</string>
     <string name="main_sample_interview_date" translatable="false">15/04/2024</string>
     <string name="main_sample_collection_title">Что такое Virtual DOM, и как он работает? Митап True Tech Go</string>
@@ -28,4 +36,18 @@
     <string name="main_tag_mobile" translatable="false">Mobile</string>
     <string name="main_category_software_tester" translatable="false">Software tester</string>
     <string name="main_category_fullstack" translatable="false">Fullstack</string>
+    <string name="main_metric_unavailable">—</string>
+    <string name="main_questions_empty">Вопросов пока нет</string>
+    <string name="main_questions_error">Не удалось загрузить вопросы</string>
+    <string name="main_questions_retry">Повторить</string>
+    <string name="main_collections_empty">Коллекций пока нет</string>
+    <string name="main_collections_error">Не удалось загрузить коллекции</string>
+    <string name="main_collections_retry">Повторить</string>
+
+    <plurals name="main_questions_count">
+        <item quantity="one">%1$d вопрос</item>
+        <item quantity="few">%1$d вопроса</item>
+        <item quantity="many">%1$d вопросов</item>
+        <item quantity="other">%1$d вопросов</item>
+    </plurals>
 </resources>

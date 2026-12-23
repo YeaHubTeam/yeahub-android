@@ -5,9 +5,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -24,6 +25,7 @@ import ru.yeahub.core_ui.theme.Theme
 import ru.yeahub.core_ui.theme.YeaHubTheme
 import ru.yeahub.main.presentation.style.innerCardShadowColor
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun InterviewStatistics(
     total: Int,
@@ -32,9 +34,10 @@ internal fun InterviewStatistics(
     learned: Int,
     modifier: Modifier = Modifier,
 ) {
-    Row(
+    FlowRow(
         modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         InterviewStatisticItem(
             titleRes = R.string.main_statistic_total,
@@ -64,7 +67,7 @@ private fun InterviewStatisticItem(
     Column(
         modifier = modifier
             .widthIn(min = 60.dp)
-            .height(48.dp)
+            .heightIn(min = 48.dp)
             .shadow(
                 elevation = 10.dp,
                 shape = RoundedCornerShape(8.dp),
@@ -109,9 +112,9 @@ private fun InterviewStatisticsPreview() {
         ) {
             InterviewStatistics(
                 total = 20,
-                new = 50,
-                inProgress = 120,
-                learned = 12,
+                new = 2,
+                inProgress = 3,
+                learned = 15,
             )
         }
     }

@@ -68,6 +68,7 @@ dependencies {
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
+    implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.activity.compose)
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.ui)
@@ -76,6 +77,8 @@ dependencies {
     implementation(libs.androidx.material3)
     implementation(libs.androidx.junit.ktx)
     implementation(libs.androidx.runtime.android)
+
+    implementation(libs.coil.compose)
 
     implementation(libs.koin.core)
     implementation(libs.koin.android)
@@ -93,6 +96,7 @@ dependencies {
     testImplementation(libs.mockk)
 
     //modules
+    implementation(project(":core:network-api"))
     implementation(project(":core:network-impl"))
 
     detektPlugins(libs.detekt.formatting)

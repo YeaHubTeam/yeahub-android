@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -25,17 +26,17 @@ import ru.yeahub.R
 import ru.yeahub.core_ui.example.staticPreview.StaticPreview
 import ru.yeahub.core_ui.theme.Theme
 import ru.yeahub.core_ui.theme.YeaHubTheme
+import ru.yeahub.main.presentation.state.MainScreenState
+import ru.yeahub.main.presentation.state.SectionStatus
 import ru.yeahub.main.presentation.style.innerCardShadowColor
 import ru.yeahub.main.presentation.style.questionMetricLabelStyle
 import ru.yeahub.main.presentation.style.sectionHeadingTextStyle
 
 @Composable
 internal fun QuestionListCard(
-    questionRes: Int,
-    rating: Int,
-    difficulty: Int,
-    itemCount: Int,
+    state: MainScreenState.Content.Questions,
     onLearnClick: () -> Unit,
+    onRetryClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -64,34 +65,74 @@ internal fun QuestionListCard(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        Column(
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f),
+            contentAlignment = Alignment.Center,
         ) {
-            repeat(itemCount) {
-                QuestionPreviewCard(
-                    questionRes = questionRes,
-                    rating = rating,
-                    difficulty = difficulty,
-                )
+            when (state.status) {
+                SectionStatus.LOADING -> {
+                    CircularProgressIndicator(
+                        color = Theme.colors.purple700,
+                    )
+                }
+
+                SectionStatus.CONTENT -> {
+                    Column(
+                        modifier = Modifier.align(Alignment.TopStart),
+                        verticalArrangement = Arrangement.spacedBy(16.dp),
+                    ) {
+                        state.items.forEach { question ->
+                            QuestionPreviewCard(
+                                question = question,
+                            )
+                        }
+                    }
+                }
+
+                SectionStatus.EMPTY -> {
+                    Text(
+                        text = stringResource(R.string.main_questions_empty),
+                        style = Theme.typography.body3,
+                        color = Theme.colors.black500,
+                    )
+                }
+
+                SectionStatus.ERROR -> {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(16.dp),
+                    ) {
+                        Text(
+                            text = stringResource(R.string.main_questions_error),
+                            style = Theme.typography.body3,
+                            color = Theme.colors.black500,
+                        )
+
+                        MainActionButton(
+                            text = stringResource(R.string.main_questions_retry),
+                            onClick = onRetryClick,
+                        )
+                    }
+                }
             }
         }
 
-        Spacer(modifier = Modifier.weight(1f))
-
-        MainActionButton(
-            text = stringResource(R.string.main_learn),
-            onClick = onLearnClick,
-            modifier = Modifier.align(Alignment.End),
-        )
+        if (state.status == SectionStatus.CONTENT) {
+            MainActionButton(
+                text = stringResource(R.string.main_learn),
+                onClick = onLearnClick,
+                modifier = Modifier.align(Alignment.End),
+            )
+        }
     }
 }
 
 @Composable
 private fun QuestionPreviewCard(
-    @StringRes questionRes: Int,
-    rating: Int,
-    difficulty: Int,
-    modifier: Modifier = Modifier,
+    question: MainScreenState.Content.Question,
+    modifier: Modifier = Modifier
 ) {
     Column(
         modifier = modifier
@@ -116,7 +157,7 @@ private fun QuestionPreviewCard(
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Text(
-            text = stringResource(questionRes),
+            text = question.title,
             style = Theme.typography.body3,
             color = Theme.colors.black900,
             maxLines = 1,
@@ -132,12 +173,12 @@ private fun QuestionPreviewCard(
         ) {
             QuestionMetric(
                 titleRes = R.string.main_rating,
-                value = rating,
+                value = question.rating,
                 modifier = Modifier.width(106.dp),
             )
             QuestionMetric(
                 titleRes = R.string.main_difficulty,
-                value = difficulty,
+                value = question.difficulty,
                 modifier = Modifier.width(122.dp),
             )
         }
@@ -147,7 +188,7 @@ private fun QuestionPreviewCard(
 @Composable
 private fun QuestionMetric(
     @StringRes titleRes: Int,
-    value: Int,
+    value: Number?,
     modifier: Modifier = Modifier,
 ) {
     Row(
@@ -184,7 +225,7 @@ private fun QuestionMetric(
             contentAlignment = Alignment.Center,
         ) {
             Text(
-                text = value.toString(),
+                text = value?.toString() ?: stringResource(R.string.main_metric_unavailable),
                 style = questionMetricLabelStyle,
                 color = Theme.colors.white900,
                 maxLines = 1,
@@ -204,11 +245,11 @@ private fun QuestionListCardPreview() {
                 .padding(16.dp),
         ) {
             QuestionListCard(
-                questionRes = R.string.main_sample_question,
-                rating = 4,
-                difficulty = 10,
-                itemCount = 3,
+                state = MainScreenState.Content.Questions(
+                    status = SectionStatus.EMPTY,
+                ),
                 onLearnClick = {},
+                onRetryClick = {},
             )
         }
     }
