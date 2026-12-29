@@ -4,42 +4,46 @@ sealed interface MainScreenState {
 
     data object Initial : MainScreenState
 
+    enum class SectionStatus {
+        LOADING,
+        CONTENT,
+        EMPTY,
+        ERROR,
+    }
+
     data class Content(
-        val avatarUrl: String? = null,
-        val isRefreshing: Boolean = false,
-        val trainer: Trainer? = null,
-        val statistics: Statistics? = null,
-        val questions: Questions = Questions(),
-        val history: History? = null,
-        val collections: Collections = Collections(),
+        val avatarUrl: String?,
+        val isRefreshing: Boolean,
+        val trainer: Trainer?,
+        val statistics: Statistics?,
+        val questions: Questions,
+        val history: History?,
+        val collections: Collections,
     ) : MainScreenState {
 
-        fun withoutPersonalData(): Content =
-            copy(avatarUrl = null, trainer = null, statistics = null, history = null)
-
         data class Trainer(
-            val status: SectionStatus = SectionStatus.LOADING,
-            val quizId: String? = null,
-            val currentQuestion: Int = 0,
-            val questionsCount: Int = 0,
-            val question: String = "",
+            val status: SectionStatus,
+            val quizId: String?,
+            val currentQuestion: Int,
+            val questionsCount: Int,
+            val question: String,
         ) {
             val progress: Float =
                 if (questionsCount == 0) 0f else currentQuestion.toFloat() / questionsCount
         }
 
         data class Statistics(
-            val status: SectionStatus = SectionStatus.LOADING,
-            val progress: Int = 0,
-            val total: Int = 0,
-            val new: Int = 0,
-            val inProgress: Int = 0,
-            val learned: Int = 0,
+            val status: SectionStatus,
+            val progress: Int,
+            val total: Int,
+            val new: Int,
+            val inProgress: Int,
+            val learned: Int,
         )
 
         data class Questions(
-            val status: SectionStatus = SectionStatus.LOADING,
-            val items: List<Question> = emptyList(),
+            val status: SectionStatus,
+            val items: List<Question>,
         )
 
         data class Question(
@@ -50,8 +54,8 @@ sealed interface MainScreenState {
         )
 
         data class History(
-            val status: SectionStatus = SectionStatus.LOADING,
-            val items: List<HistoryItem> = emptyList(),
+            val status: SectionStatus,
+            val items: List<HistoryItem>,
         )
 
         data class HistoryItem(
@@ -63,8 +67,8 @@ sealed interface MainScreenState {
         )
 
         data class Collections(
-            val status: SectionStatus = SectionStatus.LOADING,
-            val items: List<CollectionItem> = emptyList(),
+            val status: SectionStatus,
+            val items: List<CollectionItem>,
         )
 
         data class CollectionItem(

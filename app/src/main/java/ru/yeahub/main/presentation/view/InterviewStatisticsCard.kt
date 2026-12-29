@@ -21,7 +21,7 @@ import ru.yeahub.core_ui.example.staticPreview.StaticPreview
 import ru.yeahub.core_ui.theme.Theme
 import ru.yeahub.core_ui.theme.YeaHubTheme
 import ru.yeahub.main.presentation.state.MainScreenState
-import ru.yeahub.main.presentation.state.SectionStatus
+import ru.yeahub.main.presentation.state.MainScreenState.SectionStatus
 import ru.yeahub.main.presentation.style.sectionHeadingTextStyle
 
 @Composable

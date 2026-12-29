@@ -4,8 +4,12 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.ArgumentsSource
 import ru.yeahub.main.domain.entity.MainInterviewModel
+import ru.yeahub.main.presentation.state.CollectionsData
+import ru.yeahub.main.presentation.state.HistoryData
+import ru.yeahub.main.presentation.state.MainPersonalData
 import ru.yeahub.main.presentation.state.MainScreenState
-import ru.yeahub.main.presentation.state.SectionStatus
+import ru.yeahub.main.presentation.state.MainScreenState.SectionStatus
+import ru.yeahub.main.presentation.state.QuestionsData
 import ru.yeahub.test.TestArgumentsProvider
 
 class MainHistoryStateMapperTest {
@@ -13,7 +17,17 @@ class MainHistoryStateMapperTest {
     @ParameterizedTest
     @ArgumentsSource(MainHistoryStateMapperArgumentsProvider::class)
     fun `should map history to section state with formatted dates`(testCase: MainHistoryStateMapperTestCase) {
-        val result = MainScreenMapper().getHistoryState(testCase.dataToTest)
+        val result = MainScreenMapper().getScreenState(
+            questions = QuestionsData(SectionStatus.LOADING, emptyList()),
+            collections = CollectionsData(SectionStatus.LOADING, emptyList()),
+            personal = MainPersonalData(
+                profile = null,
+                trainer = null,
+                statistics = null,
+                history = HistoryData(SectionStatus.CONTENT, testCase.dataToTest),
+            ),
+            isRefreshing = false,
+        ).history
         assertEquals(testCase.expectedResult, result)
     }
 
@@ -44,7 +58,7 @@ class MainHistoryStateMapperTest {
             listOf(
                 MainHistoryStateMapperTestCase(
                     dataToTest = emptyList(),
-                    expectedResult = MainScreenState.Content.History(status = SectionStatus.EMPTY),
+                    expectedResult = MainScreenState.Content.History(SectionStatus.EMPTY, emptyList()),
                 ),
                 MainHistoryStateMapperTestCase(
                     dataToTest = listOf(model),

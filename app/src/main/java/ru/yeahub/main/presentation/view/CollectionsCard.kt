@@ -34,7 +34,7 @@ import ru.yeahub.R
 import ru.yeahub.core_ui.theme.Theme
 import ru.yeahub.core_ui.theme.YeaHubTheme
 import ru.yeahub.main.presentation.state.MainScreenState
-import ru.yeahub.main.presentation.state.SectionStatus
+import ru.yeahub.main.presentation.state.MainScreenState.SectionStatus
 import ru.yeahub.main.presentation.style.collectionCategoryTextStyle
 import ru.yeahub.main.presentation.style.collectionInfoTextStyle
 import ru.yeahub.main.presentation.style.collectionTagTextColor

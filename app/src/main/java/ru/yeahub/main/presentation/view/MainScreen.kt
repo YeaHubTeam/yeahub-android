@@ -23,7 +23,7 @@ import ru.yeahub.core_ui.theme.Theme
 import ru.yeahub.core_ui.theme.YeaHubTheme
 import ru.yeahub.main.presentation.intents.MainScreenEvent
 import ru.yeahub.main.presentation.state.MainScreenState
-import ru.yeahub.main.presentation.state.SectionStatus
+import ru.yeahub.main.presentation.state.MainScreenState.SectionStatus
 import ru.yeahub.main.presentation.viewmodel.MainScreenViewModel
 
 @Composable
@@ -136,6 +136,8 @@ private fun MainScreenPreview() {
     YeaHubTheme {
         MainScreen(
             state = MainScreenState.Content(
+                avatarUrl = null,
+                isRefreshing = false,
                 trainer = previewTrainerState(),
                 statistics = previewStatisticsState(),
                 questions = MainScreenState.Content.Questions(

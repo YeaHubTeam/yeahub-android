@@ -3,18 +3,21 @@ package ru.yeahub.main.presentation.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
+import ru.yeahub.main.domain.entity.MainProfileModel
 import ru.yeahub.main.domain.entity.MainSession
 import ru.yeahub.main.domain.exception.MainAccessDeniedException
 import ru.yeahub.main.domain.usecase.GetMainCollectionsUseCase
@@ -26,12 +29,18 @@ import ru.yeahub.main.domain.usecase.GetMainTrainerUseCase
 import ru.yeahub.main.presentation.intents.MainScreenCommand
 import ru.yeahub.main.presentation.intents.MainScreenEvent
 import ru.yeahub.main.presentation.mapper.MainScreenMapper
+import ru.yeahub.main.presentation.state.CollectionsData
+import ru.yeahub.main.presentation.state.HistoryData
+import ru.yeahub.main.presentation.state.MainPersonalData
 import ru.yeahub.main.presentation.state.MainScreenState
-import ru.yeahub.main.presentation.state.SectionStatus
+import ru.yeahub.main.presentation.state.MainScreenState.SectionStatus
+import ru.yeahub.main.presentation.state.QuestionsData
+import ru.yeahub.main.presentation.state.StatisticsData
+import ru.yeahub.main.presentation.state.TrainerData
 import timber.log.Timber
 
 class MainScreenViewModel(
-    private val mapper: MainScreenMapper,
+    mapper: MainScreenMapper,
     private val sessions: Flow<MainSession>,
     private val getMainTrainerUseCase: GetMainTrainerUseCase,
     private val getMainProfileUseCase: GetMainProfileUseCase,
@@ -41,8 +50,27 @@ class MainScreenViewModel(
     private val getMainInterviewStatisticsUseCase: GetMainInterviewStatisticsUseCase,
 ) : ViewModel() {
 
-    private val _screenState = MutableStateFlow(mapper.getScreenState())
-    val screenState: StateFlow<MainScreenState> = _screenState.asStateFlow()
+    private val questions = MutableStateFlow(QuestionsData(SectionStatus.LOADING, emptyList()))
+    private val collections = MutableStateFlow(CollectionsData(SectionStatus.LOADING, emptyList()))
+    private val profile = MutableStateFlow<MainProfileModel?>(null)
+    private val trainer = MutableStateFlow<TrainerData?>(null)
+    private val statistics = MutableStateFlow<StatisticsData?>(null)
+    private val history = MutableStateFlow<HistoryData?>(null)
+    private val isRefreshing = MutableStateFlow(false)
+
+    private val personalData = combine(profile, trainer, statistics, history, ::MainPersonalData)
+
+    val screenState: StateFlow<MainScreenState> = combine(
+        questions,
+        collections,
+        personalData,
+        isRefreshing,
+        mapper::getScreenState,
+    ).stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.Eagerly,
+        initialValue = MainScreenState.Initial,
+    )
 
     private val _commands = MutableSharedFlow<MainScreenCommand>()
     val commands: SharedFlow<MainScreenCommand> = _commands.asSharedFlow()
@@ -83,7 +111,10 @@ class MainScreenViewModel(
         statisticsJob?.cancel()
         historyJob?.cancel()
         activeProfileId = null
-        updateContent { it.withoutPersonalData() }
+        profile.value = null
+        trainer.value = null
+        statistics.value = null
+        history.value = null
     }
 
     @Suppress("TooGenericExceptionCaught")
@@ -91,7 +122,7 @@ class MainScreenViewModel(
         if (!session.isAuthorized || profileJob?.isActive == true) return
 
         profileJob = viewModelScope.launch {
-            val profile = try {
+            val loadedProfile = try {
                 getMainProfileUseCase()
             } catch (e: CancellationException) {
                 throw e
@@ -108,11 +139,11 @@ class MainScreenViewModel(
             val suppliedProfileId = session.activeProfileId?.takeIf { it.isNotBlank() }
             val id = when {
                 suppliedProfileId != null -> suppliedProfileId
-                profile != null -> profile.activeProfileId
+                loadedProfile != null -> loadedProfile.activeProfileId
                 else -> activeProfileId
             }
             if (id != activeProfileId) clearPersonalSections()
-            updateContent { it.copy(avatarUrl = profile?.avatarUrl) }
+            profile.value = loadedProfile
             activeProfileId = id
             if (id != null) {
                 loadTrainer()
@@ -126,7 +157,7 @@ class MainScreenViewModel(
         if (refreshJob?.isActive == true) return
 
         refreshJob = viewModelScope.launch {
-            updateContent { it.copy(isRefreshing = true) }
+            isRefreshing.value = true
             try {
                 loadQuestions()
                 loadCollections()
@@ -134,7 +165,7 @@ class MainScreenViewModel(
                 profileJob?.join()
                 listOfNotNull(questionsJob, collectionsJob, trainerJob, statisticsJob, historyJob).joinAll()
             } finally {
-                updateContent { it.copy(isRefreshing = false) }
+                isRefreshing.value = false
             }
         }
     }
@@ -154,129 +185,94 @@ class MainScreenViewModel(
         }
     }
 
-    @Suppress("TooGenericExceptionCaught")
     private fun loadQuestions() {
-        if (questionsJob?.isActive == true) return
-
-        questionsJob = viewModelScope.launch {
-            updateContent {
-                it.copy(questions = MainScreenState.Content.Questions())
+        if (questionsJob?.isActive != true) {
+            questionsJob = loadSection(
+                onError = { questions.value = QuestionsData(SectionStatus.ERROR, emptyList()) },
+            ) {
+                questions.value = QuestionsData(SectionStatus.LOADING, emptyList())
+                val items = getMainQuestionsUseCase()
+                ensureActive()
+                questions.value = QuestionsData(SectionStatus.CONTENT, items)
             }
-
-            val questions = try {
-                mapper.getQuestionsState(getMainQuestionsUseCase())
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                Timber.e(e, "Ошибка при загрузке вопросов")
-                MainScreenState.Content.Questions(
-                    status = SectionStatus.ERROR,
-                )
-            }
-
-            updateContent { it.copy(questions = questions) }
         }
     }
 
-    @Suppress("TooGenericExceptionCaught")
     private fun loadCollections() {
-        if (collectionsJob?.isActive == true) return
-
-        collectionsJob = viewModelScope.launch {
-            updateContent {
-                it.copy(collections = MainScreenState.Content.Collections())
+        if (collectionsJob?.isActive != true) {
+            collectionsJob = loadSection(
+                onError = { collections.value = CollectionsData(SectionStatus.ERROR, emptyList()) },
+            ) {
+                collections.value = CollectionsData(SectionStatus.LOADING, emptyList())
+                val items = getMainCollectionsUseCase()
+                ensureActive()
+                collections.value = CollectionsData(SectionStatus.CONTENT, items)
             }
-
-            val collections = try {
-                mapper.getCollectionsState(getMainCollectionsUseCase())
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                Timber.e(e, "Ошибка при загрузке коллекций")
-                MainScreenState.Content.Collections(
-                    status = SectionStatus.ERROR,
-                )
-            }
-
-            updateContent { it.copy(collections = collections) }
         }
     }
 
     private fun loadTrainer() {
-        val profileId = activeProfileId ?: return
-        if (trainerJob?.isActive == true) return
-
-        trainerJob = viewModelScope.launch {
-            updateContent { it.copy(trainer = MainScreenState.Content.Trainer()) }
-            val trainer = loadPersonalSection(
-                errorState = MainScreenState.Content.Trainer(status = SectionStatus.ERROR),
+        val profileId = activeProfileId
+        if (profileId != null && trainerJob?.isActive != true) {
+            trainerJob = loadSection(
+                onError = { trainer.value = TrainerData(SectionStatus.ERROR, null) },
+                onAccessDenied = { trainer.value = null },
             ) {
-                mapper.getTrainerState(getMainTrainerUseCase(profileId))
+                trainer.value = TrainerData(SectionStatus.LOADING, null)
+                val quiz = getMainTrainerUseCase(profileId)
+                ensureActive()
+                trainer.value = TrainerData(SectionStatus.CONTENT, quiz)
             }
-            ensureActive()
-            updateContent { it.copy(trainer = trainer) }
         }
     }
 
     private fun loadStatistics() {
-        val profileId = activeProfileId ?: return
-        if (statisticsJob?.isActive == true) return
-
-        statisticsJob = viewModelScope.launch {
-            updateContent { it.copy(statistics = MainScreenState.Content.Statistics()) }
-            val statistics = loadPersonalSection(
-                errorState = MainScreenState.Content.Statistics(status = SectionStatus.ERROR),
+        val profileId = activeProfileId
+        if (profileId != null && statisticsJob?.isActive != true) {
+            statisticsJob = loadSection(
+                onError = { statistics.value = StatisticsData(SectionStatus.ERROR, null) },
+                onAccessDenied = { statistics.value = null },
             ) {
-                mapper.getStatisticsState(getMainInterviewStatisticsUseCase(profileId))
+                statistics.value = StatisticsData(SectionStatus.LOADING, null)
+                val data = getMainInterviewStatisticsUseCase(profileId)
+                ensureActive()
+                statistics.value = StatisticsData(SectionStatus.CONTENT, data)
             }
-            ensureActive()
-            updateContent { it.copy(statistics = statistics) }
         }
     }
 
     private fun loadHistory() {
-        val profileId = activeProfileId ?: return
-        if (historyJob?.isActive == true) return
-
-        historyJob = viewModelScope.launch {
-            updateContent { it.copy(history = MainScreenState.Content.History()) }
-            val history = loadPersonalSection(
-                errorState = MainScreenState.Content.History(status = SectionStatus.ERROR),
+        val profileId = activeProfileId
+        if (profileId != null && historyJob?.isActive != true) {
+            historyJob = loadSection(
+                onError = { history.value = HistoryData(SectionStatus.ERROR, emptyList()) },
+                onAccessDenied = { history.value = null },
             ) {
-                mapper.getHistoryState(getMainInterviewHistoryUseCase(profileId))
+                history.value = HistoryData(SectionStatus.LOADING, emptyList())
+                val items = getMainInterviewHistoryUseCase(profileId)
+                ensureActive()
+                history.value = HistoryData(SectionStatus.CONTENT, items)
             }
-            ensureActive()
-            updateContent { it.copy(history = history) }
         }
     }
 
     @Suppress("TooGenericExceptionCaught")
-    private suspend fun <T> loadPersonalSection(
-        errorState: T,
-        load: suspend () -> T,
-    ): T? {
-        return try {
-            load()
+    private fun loadSection(
+        onError: () -> Unit,
+        onAccessDenied: () -> Unit = onError,
+        request: suspend CoroutineScope.() -> Unit,
+    ): Job = viewModelScope.launch {
+        try {
+            request()
         } catch (e: CancellationException) {
             throw e
         } catch (_: MainAccessDeniedException) {
-            null
+            ensureActive()
+            onAccessDenied()
         } catch (e: Exception) {
-            Timber.e(e, "Ошибка при загрузке персональной секции")
-            errorState
-        }
-    }
-
-    private fun updateContent(
-        transform: (MainScreenState.Content) -> MainScreenState.Content,
-    ) {
-        _screenState.update { state ->
-            val content = when (state) {
-                MainScreenState.Initial -> MainScreenState.Content()
-                is MainScreenState.Content -> state
-            }
-
-            transform(content)
+            ensureActive()
+            Timber.e(e, "Ошибка при загрузке секции главного экрана")
+            onError()
         }
     }
 }
