@@ -1,12 +1,14 @@
 package ru.yeahub.network_impl
 
 import android.annotation.SuppressLint
+import com.google.gson.GsonBuilder
 import okhttp3.OkHttpClient
 import org.koin.dsl.module
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import ru.yeahub.network_api.ApiService
 import ru.yeahub.network_api.NetworkProvider
+import ru.yeahub.network_api.models.GetActiveQuizzesResponse
 import java.security.cert.X509Certificate
 import javax.net.ssl.SSLContext
 import javax.net.ssl.TrustManager
@@ -17,10 +19,14 @@ var b: String? = null
 
 val networkModule = module {
     single<Retrofit> {
+        val gson = GsonBuilder()
+            .registerTypeAdapter(GetActiveQuizzesResponse::class.java, ActiveQuizzesDeserializer())
+            .create()
+
         Retrofit.Builder()
             .baseUrl("https://api.yeatwork.ru")
             .client(getUnsafeOkHttpClient())
-            .addConverterFactory(GsonConverterFactory.create())
+            .addConverterFactory(GsonConverterFactory.create(gson))
             .build()
     }
 
