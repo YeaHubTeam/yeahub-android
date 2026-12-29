@@ -18,6 +18,7 @@ import ru.yeahub.home.impl.domain.usecase.GetHomeInterviewStatsUseCase
 import ru.yeahub.home.impl.domain.usecase.GetHomeInterviewStatsUseCaseImpl
 import ru.yeahub.home.impl.domain.usecase.GetHomeQuestionsUseCase
 import ru.yeahub.home.impl.domain.usecase.GetHomeQuestionsUseCaseImpl
+import ru.yeahub.home.impl.presentation.mapper.HomeScreenMapper
 import ru.yeahub.home.impl.presentation.viewmodel.HomeViewModel
 import ru.yeahub.navigation_api.FeatureApi
 
@@ -37,6 +38,8 @@ val homeFeatureModule = module {
         )
     }
 
+    single { HomeScreenMapper() }
+
     viewModel {
         HomeViewModel(
             getQuestions = get(),
@@ -44,6 +47,7 @@ val homeFeatureModule = module {
             getActiveTraining = get(),
             getInterviewHistory = get(),
             getInterviewStats = get(),
+            screenMapper = get(),
         )
     }
 

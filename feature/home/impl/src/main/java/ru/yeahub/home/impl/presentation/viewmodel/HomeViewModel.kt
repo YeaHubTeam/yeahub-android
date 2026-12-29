@@ -3,12 +3,20 @@ package ru.yeahub.home.impl.presentation.viewmodel
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
-import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.transform
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import retrofit2.HttpException
@@ -20,7 +28,7 @@ import ru.yeahub.home.impl.domain.usecase.GetHomeInterviewStatsUseCase
 import ru.yeahub.home.impl.domain.usecase.GetHomeQuestionsUseCase
 import ru.yeahub.home.impl.presentation.intents.HomeScreenCommand
 import ru.yeahub.home.impl.presentation.intents.HomeScreenEvent
-import ru.yeahub.home.impl.presentation.mapper.toUiModel
+import ru.yeahub.home.impl.presentation.mapper.HomeScreenMapper
 import ru.yeahub.home.impl.presentation.state.HomeScreenState
 import ru.yeahub.home.impl.presentation.state.HomeSection
 import ru.yeahub.home.impl.presentation.state.SectionState
@@ -32,122 +40,62 @@ class HomeViewModel(
     private val getActiveTraining: GetHomeActiveTrainingUseCase,
     private val getInterviewHistory: GetHomeInterviewHistoryUseCase,
     private val getInterviewStats: GetHomeInterviewStatsUseCase,
+    private val screenMapper: HomeScreenMapper,
 ) : ViewModel() {
-
-    private val _state = MutableStateFlow(HomeScreenState())
-    val state: StateFlow<HomeScreenState> = _state.asStateFlow()
 
     private val _command = MutableSharedFlow<HomeScreenCommand>()
     val command: SharedFlow<HomeScreenCommand> = _command.asSharedFlow()
 
-    init {
-        HomeSection.entries.forEach(::loadHomeSection)
+    private val retryTriggers = HomeSection.entries.associateWith {
+        MutableStateFlow(0)
     }
 
-    private fun loadTraining() {
-        loadSection(
-            section = HomeSection.TRAINING,
-            load = {
-                getActiveTraining().toUiModel()
-            },
-            reduce = { result ->
-                copy(training = result)
-            },
-        )
-    }
+    private val trainingFlow = loadSection(HomeSection.TRAINING) { getActiveTraining() }
+    private val interviewStatsFlow = loadSection(HomeSection.INTERVIEW_STATS) { getInterviewStats() }
+    private val questionsFlow = loadSection(HomeSection.QUESTIONS) { getQuestions() }
+    private val interviewHistoryFlow = loadSection(HomeSection.INTERVIEW_HISTORY) { getInterviewHistory() }
+    private val collectionsFlow = loadSection(HomeSection.COLLECTIONS) { getCollections() }
 
-    private fun loadInterviewStats() {
-        loadSection(
-            section = HomeSection.INTERVIEW_STATS,
-            load = {
-                getInterviewStats().toUiModel()
-            },
-            reduce = { result ->
-                copy(interviewStats = result)
-            },
-        )
-    }
-
-    private fun loadQuestions() {
-        loadSection(
-            section = HomeSection.QUESTIONS,
-            load = {
-                getQuestions().map { it.toUiModel() }
-            },
-            reduce = { result ->
-                copy(questions = result)
-            },
-        )
-    }
-
-    private fun loadInterviewHistory() {
-        loadSection(
-            section = HomeSection.INTERVIEW_HISTORY,
-            load = {
-                getInterviewHistory().map { it.toUiModel() }
-            },
-            reduce = { result ->
-                copy(interviewHistory = result)
-            },
-        )
-    }
-
-    private fun loadCollections() {
-        loadSection(
-            section = HomeSection.COLLECTIONS,
-            load = {
-                getCollections().map { it.toUiModel() }
-            },
-            reduce = { result ->
-                copy(collections = result)
-            },
-        )
-    }
-
-    private fun loadHomeSection(section: HomeSection) {
-        when (section) {
-            HomeSection.TRAINING -> loadTraining()
-            HomeSection.INTERVIEW_STATS -> loadInterviewStats()
-            HomeSection.QUESTIONS -> loadQuestions()
-            HomeSection.INTERVIEW_HISTORY -> loadInterviewHistory()
-            HomeSection.COLLECTIONS -> loadCollections()
-        }
-    }
-
-    private fun retrySection(section: HomeSection) {
-        val sectionState = _state.value.getSectionState(section)
-
-        if (sectionState is SectionState.Error) {
-            loadHomeSection(section)
-        }
-    }
+    val state: StateFlow<HomeScreenState> = combine(
+        trainingFlow,
+        interviewStatsFlow,
+        questionsFlow,
+        interviewHistoryFlow,
+        collectionsFlow,
+        screenMapper::getScreenState,
+    ).stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(stopTimeoutMillis = STOP_TIMEOUT_MILLIS),
+        initialValue = HomeScreenState.Loading,
+    )
 
     private fun <T> loadSection(
         section: HomeSection,
         load: suspend () -> T,
-        reduce: HomeScreenState.(SectionState<T>) -> HomeScreenState
-    ) {
-        viewModelScope.launch {
-            _state.update {
-                it.reduce(SectionState.Loading)
+    ): Flow<SectionState<T>> {
+        val request = flow<SectionState<T>> {
+            emit(SectionState.Loading)
+            emit(SectionState.Content(load()))
+        }.catch { error ->
+            when (error) {
+                is CancellationException -> throw error
+                is HomeSectionUnavailableException -> Log.i(TAG, "Секция $section недоступна: ${error.message}")
+                is IOException -> Log.e(TAG, "Ошибка загрузки $section", error)
+                is HttpException -> Log.e(TAG, "Ошибка HTTP ${error.code()} при загрузке $section", error)
+                is Exception -> Log.e(TAG, "Непредвиденная ошибка загрузки $section", error)
+                else -> throw error
             }
+            emit(SectionState.Error)
+        }
 
-            val result: SectionState<T> = try {
-                SectionState.Content(load())
-            } catch (e: HomeSectionUnavailableException) {
-                Log.i(TAG, "Секция $section недоступна: ${e.message}")
-                SectionState.Error
-            } catch (e: IOException) {
-                Log.e(TAG, "Ошибка загрузки $section", e)
-                SectionState.Error
-            } catch (e: HttpException) {
-                Log.e(TAG, "Ошибка HTTP ${e.code()} при загрузке $section", e)
-                SectionState.Error
-            }
+        return retryTriggers.getValue(section).transform {
+            emitAll(request)
+        }
+    }
 
-            _state.update {
-                it.reduce(result)
-            }
+    private fun retrySection(section: HomeSection) {
+        if (state.value.getSectionState(section) is SectionState.Error) {
+            retryTriggers.getValue(section).update { it + 1 }
         }
     }
 
@@ -190,6 +138,7 @@ class HomeViewModel(
     }
 
     private companion object {
+        const val STOP_TIMEOUT_MILLIS = 5000L
         const val TAG = "HomeViewModel"
     }
 }

@@ -38,7 +38,9 @@ class HomeFeature : FeatureApi {
 
             LaunchedEffect(viewModel, backStackEntry) {
                 backStackEntry.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                    viewModel.command.collect(::handleCommand)
+                    viewModel.command.collect { command ->
+                        handleCommand(command, navController, pathManager)
+                    }
                 }
             }
 
@@ -46,19 +48,25 @@ class HomeFeature : FeatureApi {
         }
     }
 
-    private fun handleCommand(command: HomeScreenCommand) {
-        when (command) {
-            is HomeScreenCommand.NavigateToProfile -> Unit
+    private fun handleCommand(
+        command: HomeScreenCommand,
+        navController: NavHostController,
+        pathManager: NavigationPathManager,
+    ) {
+        val route = when (command) {
+            is HomeScreenCommand.NavigateToQuestions -> FeatureRoute.QuestionsFeature.FEATURE_NAME
+            is HomeScreenCommand.NavigateToCollections -> FeatureRoute.CollectionsFeature.FEATURE_NAME
+            is HomeScreenCommand.NavigateToProfile -> null // Доступен только демо-профиль
+            is HomeScreenCommand.NavigateToTraining -> null // Экран тренажёра не подключён
+            is HomeScreenCommand.NavigateToInterview -> null // Создания собеседования нет
+            is HomeScreenCommand.NavigateToInterviewHistory -> null // Экран истории не подключён
+        } ?: return
 
-            is HomeScreenCommand.NavigateToTraining -> Unit
-
-            is HomeScreenCommand.NavigateToInterview -> Unit
-
-            is HomeScreenCommand.NavigateToQuestions -> Unit
-
-            is HomeScreenCommand.NavigateToInterviewHistory -> Unit
-
-            is HomeScreenCommand.NavigateToCollections -> Unit
+        pathManager.setCurrentPath(route)
+        navController.navigate(route) {
+            popUpTo(navController.graph.startDestinationId) { saveState = true }
+            launchSingleTop = true
+            restoreState = true
         }
     }
 }
