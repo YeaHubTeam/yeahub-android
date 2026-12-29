@@ -84,9 +84,11 @@ fun QuestionCard(
 @Composable
 private fun QuestionMetric(
     label: String,
-    value: Int,
+    value: Number?,
     modifier: Modifier = Modifier
 ) {
+    if (value == null) return
+
     Row(
         modifier = modifier
             .background(Theme.colors.black10, RoundedCornerShape(4.dp))

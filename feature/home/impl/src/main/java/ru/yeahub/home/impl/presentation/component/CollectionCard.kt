@@ -1,7 +1,6 @@
 package ru.yeahub.home.impl.presentation.component
 
 import androidx.annotation.DrawableRes
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -27,6 +26,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
+import coil.compose.AsyncImage
 import ru.yeahub.core_ui.theme.Theme
 import ru.yeahub.core_ui.theme.YeaHubTheme
 import ru.yeahub.home.impl.presentation.demo.HomeDemoData
@@ -63,8 +63,12 @@ fun CollectionCard(
                 .padding(start = 12.dp, top = 12.dp, end = 12.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Image(
-                painter = painterResource(collection.imageRes),
+            val placeholder = painterResource(collection.imageRes)
+            AsyncImage(
+                model = collection.imageUrl,
+                fallback = placeholder,
+                placeholder = placeholder,
+                error = placeholder,
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
@@ -102,12 +106,10 @@ fun CollectionCard(
                 horizontalArrangement = Arrangement.spacedBy(18.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                if (collection.isForParticipants) {
-                    CollectionInfo(
-                        icon = CoreUiR.drawable.stars_minimalistic,
-                        text = "Для участников"
-                    )
-                }
+                CollectionInfo(
+                    icon = CoreUiR.drawable.stars_minimalistic,
+                    text = collection.accessLabel
+                )
                 CollectionInfo(
                     icon = CoreUiR.drawable.question_square,
                     text = "${collection.questionsCount} вопросов",

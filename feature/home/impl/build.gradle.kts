@@ -30,10 +30,15 @@ android {
 dependencies {
     implementation(project(":core:navigation-api"))
     implementation(project(":core:ui"))
+    implementation(project(":core:network-api"))
 
     implementation(libs.androidx.appcompat)
     implementation(platform(libs.androidx.compose.bom))
     implementation("androidx.compose.foundation:foundation:1.9.0")
+    implementation(libs.koin.android)
+    implementation(libs.koin.compose)
+    implementation(libs.retrofit.core)
+    implementation(libs.coil.compose)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.lifecycle.viewmodel.ktx)
@@ -42,7 +47,14 @@ dependencies {
     implementation(libs.material)
     implementation(libs.androidx.material3)
     implementation(libs.androidx.ui.tooling.preview)
-    testImplementation(libs.junit)
+    testImplementation(project(":core:test"))
+    testImplementation(platform(libs.junit.bom))
+    testImplementation(libs.junit.jupiter)
+    testRuntimeOnly(libs.junit.platform.launcher)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.junit)
+}
+
+tasks.withType<Test>().configureEach {
+    useJUnitPlatform()
 }

@@ -43,17 +43,20 @@ import ru.yeahub.core_ui.theme.Theme
 import ru.yeahub.core_ui.theme.YeaHubTheme
 import ru.yeahub.home.impl.R
 import ru.yeahub.home.impl.presentation.component.CollectionCard
+import ru.yeahub.home.impl.presentation.component.HomeSectionContent
 import ru.yeahub.home.impl.presentation.component.InterviewHistoryCard
 import ru.yeahub.home.impl.presentation.component.InterviewProgressChart
 import ru.yeahub.home.impl.presentation.component.QuestionCard
 import ru.yeahub.home.impl.presentation.component.TextArrowAction
 import ru.yeahub.home.impl.presentation.demo.HomeDemoData
+import ru.yeahub.home.impl.presentation.intents.HomeScreenEvent
 import ru.yeahub.home.impl.presentation.model.CollectionUiModel
 import ru.yeahub.home.impl.presentation.model.InterviewHistoryUiModel
 import ru.yeahub.home.impl.presentation.model.InterviewStatsUiModel
 import ru.yeahub.home.impl.presentation.model.InterviewTrainingUiModel
 import ru.yeahub.home.impl.presentation.model.QuestionUiModel
 import ru.yeahub.home.impl.presentation.state.HomeScreenState
+import ru.yeahub.home.impl.presentation.state.HomeSection
 import ru.yeahub.home.impl.presentation.theme.HomeTypography
 
 private const val MAX_VISIBLE_QUESTIONS = 3
@@ -61,7 +64,11 @@ private const val MAX_VISIBLE_INTERVIEWS = 4
 private const val STATS_CARD_SHADOW_ARGB = 0x1A6A6376
 
 @Composable
-fun HomeScreen(state: HomeScreenState.Content, modifier: Modifier = Modifier) {
+fun HomeScreen(
+    state: HomeScreenState,
+    onEvent: (HomeScreenEvent) -> Unit,
+    modifier: Modifier = Modifier
+) {
     LazyColumn(
         modifier = modifier
             .fillMaxSize()
@@ -74,42 +81,74 @@ fun HomeScreen(state: HomeScreenState.Content, modifier: Modifier = Modifier) {
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         item {
-            HomeHeader()
+            HomeHeader(onProfileClick = { onEvent(HomeScreenEvent.OnProfileClick) })
         }
 
-        state.training?.let { training ->
-            item {
-                InterviewTrainingCard(training = training)
+        item {
+            HomeSectionContent(
+                state = state.training,
+                onRetry = { onEvent(HomeScreenEvent.OnRetryClick(HomeSection.TRAINING)) },
+            ) { training ->
+                InterviewTrainingCard(
+                    training = training,
+                    onStartInterview = { onEvent(HomeScreenEvent.OnTrainingClick) },
+                )
                 Spacer(Modifier.height(2.dp))
             }
         }
 
-        state.interviewStats?.let { interviewStats ->
-            item {
-                InterviewStatisticsCard(stats = interviewStats)
+        item {
+            HomeSectionContent(
+                state = state.interviewStats,
+                onRetry = { onEvent(HomeScreenEvent.OnRetryClick(HomeSection.INTERVIEW_STATS)) },
+            ) { interviewStats ->
+                InterviewStatisticsCard(
+                    stats = interviewStats,
+                    onStartInterview = { onEvent(HomeScreenEvent.OnStartInterviewClick) },
+                )
             }
         }
 
         item {
-            QuestionsCard(questions = state.questions)
+            HomeSectionContent(
+                state = state.questions,
+                onRetry = { onEvent(HomeScreenEvent.OnRetryClick(HomeSection.QUESTIONS)) },
+            ) { questions ->
+                QuestionsCard(
+                    questions = questions,
+                    onStartStudy = { onEvent(HomeScreenEvent.OnQuestionsClick) },
+                )
+            }
         }
 
         item {
-            HistoryCard(
-                interviews = state.interviewHistory,
-            )
+            HomeSectionContent(
+                state = state.interviewHistory,
+                onRetry = { onEvent(HomeScreenEvent.OnRetryClick(HomeSection.INTERVIEW_HISTORY)) },
+            ) { interviews ->
+                HistoryCard(
+                    interviews = interviews,
+                    onShowHistory = { onEvent(HomeScreenEvent.OnInterviewHistoryClick) },
+                )
+            }
         }
 
         item {
-            CollectionsCard(
-                collections = state.collections,
-            )
+            HomeSectionContent(
+                state = state.collections,
+                onRetry = { onEvent(HomeScreenEvent.OnRetryClick(HomeSection.COLLECTIONS)) },
+            ) { collections ->
+                CollectionsCard(
+                    collections = collections,
+                    onShowCollections = { onEvent(HomeScreenEvent.OnCollectionsClick) },
+                )
+            }
         }
     }
 }
 
 @Composable
-fun HomeHeader() {
+fun HomeHeader(onProfileClick: () -> Unit) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -128,9 +167,7 @@ fun HomeHeader() {
             modifier = Modifier
                 .size(48.dp)
                 .clip(RoundedCornerShape(10.dp))
-                .clickable {
-                    //Переход на экран профиля
-                }
+                .clickable(onClick = onProfileClick)
         )
     }
 }
@@ -194,40 +231,45 @@ fun InterviewTrainingCard(
 @Composable
 private fun InterviewProgress(
     currentQuestion: Int,
-    totalQuestions: Int,
+    totalQuestions: Int?,
     modifier: Modifier = Modifier
 ) {
-    val progress = if (totalQuestions > 0) {
-        (currentQuestion.toFloat() / totalQuestions).coerceIn(0f, 1f)
-    } else {
-        0f
-    }
-
     Column(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(8.dp)
-                .clip(CircleShape)
-                .background(Theme.colors.purple300)
-                .progressSemantics(progress)
-        ) {
+        if (totalQuestions != null) {
+            val progress = if (totalQuestions > 0) {
+                (currentQuestion.toFloat() / totalQuestions).coerceIn(0f, 1f)
+            } else {
+                0f
+            }
             Box(
                 modifier = Modifier
-                    .fillMaxWidth(progress)
-                    .fillMaxHeight()
-                    .background(
-                        color = Theme.colors.purple700,
-                        shape = CircleShape
-                    )
-            )
+                    .fillMaxWidth()
+                    .height(8.dp)
+                    .clip(CircleShape)
+                    .background(Theme.colors.purple300)
+                    .progressSemantics(progress)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth(progress)
+                        .fillMaxHeight()
+                        .background(
+                            color = Theme.colors.purple700,
+                            shape = CircleShape
+                        )
+                )
+            }
         }
 
         Text(
-            text = "Вопрос викторины $currentQuestion из $totalQuestions",
+            text = if (totalQuestions == null) {
+                "Вопрос викторины $currentQuestion"
+            } else {
+                "Вопрос викторины $currentQuestion из $totalQuestions"
+            },
             style = HomeTypography.questionProgressText,
             color = Theme.colors.black500
         )
@@ -506,6 +548,6 @@ fun CollectionsCard(
 @Composable
 fun HomeScreenPreview() {
     YeaHubTheme {
-        HomeScreen(state = HomeDemoData.content)
+        HomeScreen(state = HomeDemoData.content, onEvent = {})
     }
 }
